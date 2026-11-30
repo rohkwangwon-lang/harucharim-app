@@ -520,7 +520,7 @@ function Phone({ screen }: { screen: Screen }) {
 }
 
 function Frame({ step, title, children, cta, disabled }: { step: number; title: string; children: React.ReactNode; cta: string; disabled?: boolean }) {
-  const steps = ['로그인', '암종', '치료 시기', '몸 상태', '식성', '알게 된 경로']
+  const steps = ['로그인', '암종', '치료 시기', '몸 상태', '식성']
   return (
     <div className="flex h-full flex-col bg-stone-50 text-[10px] text-stone-800">
       <div className="px-3 pt-3">

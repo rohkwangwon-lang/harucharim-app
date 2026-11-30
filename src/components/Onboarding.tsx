@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { DELETED_FLAG } from './DeleteAccount'
 import { ALLERGENS } from '../data/allergens'
-import { SOURCES, setSource } from '../lib/stats'
 import { track } from '../lib/stats'
 import { Tour } from './Tour'
+import { SamplePreview } from './SamplePreview'
 import { isSupabaseConfigured } from '../lib/supabase'
 import {
   checkSignUp, displayName, EMAIL_OPENS, emailOpen, lastProvider, MIN_PASSWORD, PROVIDER_LABEL,
@@ -76,9 +76,15 @@ export function Onboarding({
   }, [user])
   /* 지난번에 쓰신 로그인 방법 — 아이디·비밀번호는 이 앱이 받지 않는다 */
   const last = lastProvider()
+  /*
+   * 2026-11-30 — '알게 된 경로' 는 처음 설정에서 뺐다. 첫 식단을 보는 데 필요 없는 물음이고(외부 평가 지적),
+   * 이용 통계에 동의하신 경우에만 쓰이는 값이라 다음 날 통계 동의를 여쭐 때 함께 여쭙는다(StatsAsk).
+   */
   const steps = loginOnly
     ? ['로그인']
-    : ['로그인', '암종', '치료 시기', '몸 상태', '식성', '알게 된 경로']
+    : ['로그인', '암종', '치료 시기', '몸 상태', '식성']
+  /* 가입 없이 보는 한 끼 예시(2026-11-30) — 계정을 만들기 전에 이 앱이 무엇을 해 주는지 보시게 */
+  const [sample, setSample] = useState(false)
   /*
    * 첫 화면은 로그인을 거쳐야 넘어간다.
    * 다만 로그인 서버가 설정되지 않은 환경(로컬 개발·미리보기)에서까지 막으면
@@ -102,7 +108,6 @@ export function Onboarding({
     setNudge(true)
     document.getElementById('of-adult')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }
-  const [pickedSource, setPickedSource] = useState<string | null>(null)
   const canNext = step === 0 ? !needsLogin : step === 1 ? !!patient.cancer : true
 
   /* 넣으신 숫자를 그 자리에서 되비춰 준다 */
@@ -116,6 +121,7 @@ export function Onboarding({
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-stone-50">
       {tour && <Tour onClose={() => setTour(false)} />}
+      {sample && <SamplePreview onClose={() => setSample(false)} />}
       {/* 진행 표시 */}
       <div className="shrink-0 border-b border-stone-200 bg-white px-5 pb-3 pt-[calc(1rem+env(safe-area-inset-top))]">
         <div className="flex items-center justify-between">
@@ -151,8 +157,31 @@ export function Onboarding({
                 : '이 기기의 기록도 함께 지웠습니다. 새로 가입하시면 처음 설정부터 시작합니다.')
               : loginOnly
                 ? '로그아웃하셨습니다. 다시 로그인하시면 적어 두신 기록이 그대로 있습니다.'
-                : '먼저 로그인해 주세요. 문의하신 내용의 답변을 앱에서 바로 확인하실 수 있습니다.'}
+                : '내 상태에 맞춘 식단과 기록은 로그인하신 뒤 쓰실 수 있습니다. 가입 전에 아래 예시부터 보셔도 됩니다.'}
           >
+            {/*
+              * 가입 없이 한 끼 예시(2026-11-30).
+              * 외래 QR 이나 가족이 보낸 링크로 처음 오신 분이 계정부터 만들지 않고, 이 앱이 해 주는 일을 먼저 보시게 한다.
+              * 로그인 단추보다 위에 둔다 — 무엇을 하는 앱인지 알아야 가입할 이유가 생긴다.
+              */}
+            {!user && !loginOnly && !justDeleted && (
+              <div className="mb-5 rounded-2xl bg-white p-4 ring-1 ring-brand-200" id="of-sample">
+                <p className="text-[17px] font-bold leading-snug text-stone-900 [text-wrap:balance]">오늘은 어떤 반찬을 차리면 좋을까요?</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-stone-600">
+                  드시고 싶은 음식을 먼저 고르시면, 치료 시기와 증상을 살펴 함께 드실 한 끼를 제안합니다.
+                  며칠 치 식단과 장보기 목록도 만들어 드립니다.
+                </p>
+                <button className="btn-primary mt-3 min-h-[48px] w-full text-[15px]" onClick={() => setSample(true)}>
+                  가입 없이 한 끼 예시 보기
+                </button>
+                <button className="mt-1.5 min-h-[44px] w-full text-sm font-semibold text-brand-700" onClick={() => setTour(true)}>
+                  ▶ 움직이는 사용법 보기
+                </button>
+              </div>
+            )}
+            {!user && !loginOnly && !justDeleted && isSupabaseConfigured && (
+              <p className="mb-2.5 text-sm font-bold text-stone-800">내 상태에 맞춰 시작하기</p>
+            )}
             {user ? (
               <div className="rounded-2xl border border-brand-200 bg-brand-50/60 p-4">
                 <p className="text-sm font-semibold text-brand-800">
@@ -219,9 +248,12 @@ export function Onboarding({
                     ? '처음이시면 카카오·구글 단추로 바로 가입됩니다. 두 가지가 없으시면 이메일로 하실 수 있습니다.'
                     : '처음이시면 이메일로 가입하신 뒤 들어오시면 됩니다.'}
                 </p>
-                <p className="mt-2 text-center">
-                  <button className="text-xs font-bold text-brand-700 underline underline-offset-2" onClick={() => setTour(true)}>▶ 움직이는 사용법 보기</button>
-                </p>
+                {/* 처음 오신 분은 위의 예시 칸에 같은 단추가 있다 — 다시 로그인하시는 분께만 여기 둔다 */}
+                {(loginOnly || justDeleted) && (
+                  <p className="mt-2 text-center">
+                    <button className="text-xs font-bold text-brand-700 underline underline-offset-2" onClick={() => setTour(true)}>▶ 움직이는 사용법 보기</button>
+                  </p>
+                )}
                 <p className="mt-2 text-center text-[11px] text-stone-400">
                   {adult ? '로그인하시면 다음 단계로 넘어갑니다.' : '로그인 전에 맨 위 \'만 14세 이상입니다\'에 체크해 주세요.'}
                 </p>
@@ -518,48 +550,6 @@ export function Onboarding({
           </Step>
         )}
 
-        {/*
-          * 어떻게 알게 되셨는지.
-          *
-          * 홍보를 어디에 할지 정하려면 이게 있어야 한다.
-          * 처음에는 링크 뒤 ?from=... 으로 받으려 했는데, 카페마다 링크를 따로
-          * 만들어 관리하는 일이 번거롭고 주소창 글자가 그대로 들어오면 위험하다.
-          * 여쭙는 편이 낫다 — 고르는 항목이 정해져 있으니 이상한 값이 들어올 수 없다.
-          *
-          * 답하지 않고 넘어가실 수 있어야 한다. 이건 선생님이 궁금한 것이지
-          * 환자분께 필요한 것이 아니기 때문이다.
-          */}
-        {step === 5 && (
-          <Step
-            title="하루차림을 어떻게 알게 되셨어요?"
-            desc="어디에 힘을 쏟을지 정하는 데만 씁니다. 답하지 않으셔도 됩니다."
-          >
-            <div className="flex flex-col gap-1.5">
-              {SOURCES.map((s) => {
-                const on = pickedSource === s.id
-                return (
-                  <button
-                    key={s.id}
-                    onClick={() => setPickedSource(on ? null : s.id)}
-                    className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-3 text-left text-sm transition-colors ${
-                      on
-                        ? 'border-brand-500 bg-brand-50 font-semibold text-brand-800'
-                        : 'border-stone-200 bg-white text-stone-700'
-                    }`}
-                  >
-                    <span className={`h-4 w-4 shrink-0 rounded-full border-2 ${
-                      on ? 'border-brand-500 bg-brand-500' : 'border-stone-300'
-                    }`} />
-                    {s.label}
-                  </button>
-                )
-              })}
-            </div>
-            <p className="mt-2.5 text-[11px] leading-relaxed text-stone-400">
-              고르신 항목은 이용 통계에 동의하신 경우에만 전해지고, 그때도 어느 갈래인지만 남습니다.
-            </p>
-          </Step>
-        )}
       </div>
 
       {/* 하단 버튼 */}
@@ -577,7 +567,7 @@ export function Onboarding({
               {needsLogin ? '로그인이 필요합니다' : '들어가는 중…'}
             </button>
           ) : (
-            <button className="btn-primary flex-[2]" onClick={() => { if (pickedSource) setSource(pickedSource); track('onboard_done'); onDone({}) }}>시작하기</button>
+            <button className="btn-primary flex-[2]" onClick={() => { track('onboard_done'); onDone({}) }}>시작하기</button>
           )}
         </div>
         {step === 1 && (

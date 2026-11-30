@@ -2,6 +2,36 @@
 /* 스토어 스크린샷 촬영용. 배포본이 아니라 /tmp 사본에만 주입된다. */
 (function () {
   var q = new URLSearchParams(location.search);
+  /*
+   * 가입 없이 보는 한 끼 예시(2026-11-30) — 처음 화면에서 예시를 열어 찍는다.
+   * sample=normal(평소) · sore(입안이 헐었을 때) · shop(장보기까지 굴림). 환자를 심지 않는다 — 처음 오신 분의 화면이다.
+   */
+  if (q.has('sample')) {
+    try { localStorage.clear(); localStorage.setItem('harucharim.tour.seen', '1') } catch (e) {}
+    var mode = q.get('sample');
+    var clickText = function (label) {
+      var b = [].slice.call(document.querySelectorAll('button')).filter(function (x) { return x.textContent.trim() === label });
+      if (b.length) { b[0].click(); return true } return false;
+    };
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        clickText('가입 없이 한 끼 예시 보기');
+        setTimeout(function () {
+          if (mode === 'sore') clickText('입안이 헐었을 때');
+          setTimeout(function () {
+            var to = q.get('to');
+            if (to) {
+              var dlg = document.querySelector('[role="dialog"]');
+              var m = [].slice.call(dlg.querySelectorAll('*')).filter(function (e) { return e.childElementCount === 0 && e.textContent.trim().indexOf(to) === 0 });
+              if (m.length) { m[0].scrollIntoView({ block: 'start' }); var sc = m[0].closest('.overflow-y-auto'); if (sc) sc.scrollTop -= 16 }
+            }
+            document.documentElement.setAttribute('data-shot-ready', '1');
+          }, 500);
+        }, 700);
+      }, 1200);
+    });
+    return;
+  }
   if (!q.has('shot')) return;
   var patient = {
     name: '', cancer: 'breast', subtypes: ['호르몬수용체양성'], phase: 'during_chemo',
@@ -75,10 +105,12 @@
           }
           if (openWhy) {
             var ys = [].slice.call(document.querySelectorAll('button'))
-              .filter(function (b) { return b.textContent.trim() === '이유' });
+              .filter(function (b) { return /^이유(·출처)?$/.test(b.textContent.trim()) });   /* 2026-11-20 '이유' → '이유·출처' */
             ys.slice(0, 2).forEach(function (b) { b.click() });
             if (ys.length) {
-              var card = ys[0].closest('li') || ys[0].closest('div');
+              /* 둘째 것을 위로 — 첫 항목이 '한 상의 꼴' 로 넣은 것이면 출처가 없어 '왜·어디서' 를 보여 주지 못한다 */
+              var at = ys[1] || ys[0];
+              var card = at.closest('li') || at.closest('div');
               if (card) card.scrollIntoView({ block: 'start' });
               window.scrollBy(0, -140);
             }

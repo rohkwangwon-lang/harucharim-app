@@ -19,7 +19,7 @@ export const fatsSugar = [
     ['고지방', '고나트륨', '고열량밀도', '초가공식품'], {}),
   F('ketchup', '케첩', '유지·당류', 'ingredient', 15, '1큰술',
     { kcal: 100, carb: 25.0, protein: 1.0, fat: 0.2, sugar: 21.0, na: 900, k: 280, ca: 15, vitA: 30, vitC: 4 },
-    ['고나트륨', '고당', '리코펜', '초가공식품'], {}),
+    ['고나트륨', '고당', '리코펜', '산성강함', '초가공식품'], {}),
   F('sugar-white', '설탕', '유지·당류', 'ingredient', 5, '1작은술',
     { kcal: 387, carb: 100, protein: 0, fat: 0, sugar: 100, na: 1 },
     ['고당'], { gi: 65 }),

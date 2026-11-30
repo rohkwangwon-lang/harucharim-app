@@ -18,13 +18,17 @@ F = '/System/Library/Fonts/AppleSDGothicNeo.ttc'
 bold = lambda s: ImageFont.truetype(F, s, index=6)
 med = lambda s: ImageFont.truetype(F, s, index=2)
 
+# 2026-11-30 2판 — 검색 결과에 앞의 석 장만 작게 보이므로 '먹고 싶은 것부터 → 아픈 날 → 장보기' 를 앞에 둔다(외부 평가 수용).
+# (찍은 이름, 내보낼 이름, 문구, 덧말). 1판(1-suggest…6-guide)은 git 기록에 있다.
 SHOTS = [
-    ('1-suggest', '오늘 무엇을 드실지', '암종·치료 시기·증상에 맞춰 한 상으로'),
-    ('2-why', '왜 이걸 권하는지까지', '항목마다 근거 등급과 출처가 붙습니다'),
-    ('3-search', '이거 먹어도 되나요?', '검색 한 번으로 권장·주의·피하세요'),
-    ('4-supp', '이건 근거가 있고, 이건 없습니다', '드시는 약과의 상호작용까지 함께 봅니다'),
-    ('5-diary', '일주일 치를 모아 보면 보입니다', '모자란 것과 넘치는 것을 짚어 드립니다'),
-    ('6-guide', '참고 문헌 172종, 전부 원문 대조', '근거를 부풀리지도, 낮추지도 않습니다'),
+    ('s1-pick', '1-pick', '오늘 드시고 싶은 음식부터', '나머지는 치료 시기와 몸 상태에 맞춰 채워 한 상으로'),
+    ('s2-sore', '2-sore', '입안이 아픈 날, 식단도 달라집니다', '증상을 고르면 담으신 음식까지 다시 따져 봅니다'),
+    ('s3-shop', '3-shop', '가족이 장 보러 갈 때도', '며칠 치 식단과 장보기 목록을 한 번에'),
+    ('s4-search', '4-search', '이거 먹어도 되나요?', '음식마다 권장·주의·피하세요와 그 이유'),
+    ('s5-why', '5-why', '왜 권하는지, 어디서 나온 말인지', '항목마다 근거 등급과 원문 출처가 붙습니다'),
+    ('s6-guide', '6-guide', '참고 문헌 172종, 전부 원문 대조', '근거가 없는 것은 "아직 모릅니다"라고 적었습니다'),
+    ('s7-diary', '7-diary', '일주일 치를 모아 보면 보입니다', '모자란 것과 넘치는 것을 짚어 드립니다'),
+    ('s8-supp', '8-supp', '이건 근거가 있고, 이건 없습니다', '드시는 약과의 상호작용까지 함께 봅니다'),
 ]
 
 
@@ -56,7 +60,7 @@ def rounded_shadow(img, radius, blur, offset, spread):
 
 
 os.makedirs('store', exist_ok=True)
-for name, head, sub in SHOTS:
+for name, out, head, sub in SHOTS:
     canvas = Image.new('RGB', (W, H), BG_BOT)
     d = ImageDraw.Draw(canvas)
     for y in range(H):
@@ -95,5 +99,5 @@ for name, head, sub in SHOTS:
     x = (W - sw) // 2
     canvas.paste(shadow, (x - 40, CAP_H - 40 + 14), shadow)
     canvas.paste(shot, (x, CAP_H), mask)
-    canvas.save(f'store/{name}.png')
-    print('store/%s.png' % name)
+    canvas.save(f'store/{out}.png')
+    print('store/%s.png' % out)

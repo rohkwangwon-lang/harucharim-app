@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { confirmAdult, isAdultConfirmed } from '../lib/ageGate'
-import { setConsent } from '../lib/stats'
+import { setConsent, setSource, SOURCES } from '../lib/stats'
 
 /**
  * 통계 동의를 한 번 여쭙는 자리.
@@ -63,9 +63,16 @@ export function StatsAsk({ onClose }: { onClose: () => void }) {
    * '보내지 않기'는 언제나 누르실 수 있다 — 거절을 막는 것은 동의가 아니다.
    */
   const [adult, setAdult] = useState(isAdultConfirmed)
+  /*
+   * 어떻게 알게 되셨는지(2026-11-30 처음 설정에서 이리로 옮김).
+   * 이 값은 통계에 동의하신 경우에만 쓰이므로 동의를 여쭙는 자리에서 함께 여쭙는다.
+   * 고르지 않으셔도 되고, '보내지 않기' 를 누르시면 고르신 것도 버린다.
+   */
+  const [source, setPicked] = useState<string | null>(null)
 
   function answer(yes: boolean) {
     setConsent(yes)
+    if (yes && source) setSource(source)
     remember()
     onClose()
   }
@@ -97,7 +104,7 @@ export function StatsAsk({ onClose }: { onClose: () => void }) {
             <p className="text-[11px] font-bold text-stone-700">보내는 것</p>
             <p className="mt-0.5 text-[11px] leading-relaxed text-stone-600">
               암종, 치료 시기, 성별, 연령대(55세 → <strong>50대</strong>),
-              체격 구간(60 kg → <strong>정상</strong>), 어느 화면을 몇 번 쓰셨는지
+              체격 구간(60 kg → <strong>정상</strong>), 어느 화면을 몇 번 쓰셨는지, 아래에서 고르신 경우 알게 된 경로
             </p>
           </div>
           <div>
@@ -114,6 +121,23 @@ export function StatsAsk({ onClose }: { onClose: () => void }) {
           만든 사람이 보는 것도 개인이 아니라 집계입니다.
           건강에 관한 정보는 개인정보보호법 제23조의 민감정보라 따로 여쭙습니다.
         </p>
+
+        <div className="mt-3">
+          <p className="text-[11px] font-bold text-stone-700">하루차림을 어떻게 알게 되셨어요? <span className="font-normal text-stone-500">(고르지 않으셔도 됩니다)</span></p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="알게 된 경로">
+            {SOURCES.map((s) => (
+              <button
+                key={s.id}
+                aria-pressed={source === s.id}
+                onClick={() => setPicked(source === s.id ? null : s.id)}
+                className={`chip border ${source === s.id ? 'border-brand-500 bg-brand-500 text-white' : 'border-stone-300 bg-white text-stone-600'}`}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-1 text-[11px] leading-relaxed text-stone-400">'보내기' 를 누르셔야 함께 전해지고, 그때도 어느 갈래인지만 남습니다.</p>
+        </div>
 
         {/*
           * 두 단추를 같은 크기로 둔다.

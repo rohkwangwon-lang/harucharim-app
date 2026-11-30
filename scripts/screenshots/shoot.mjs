@@ -27,7 +27,21 @@ const SHOTS = [
   /* 발표 자료용(2026-10-23) — 며칠치 식단 · 장보기 목록 · 움직이는 사용법. ONLY=7-plan,8-shop 처럼 골라 찍을 수 있다 */
   ['7-plan', 'shot=추천&days=3'],
   ['8-shop', 'shot=추천&days=3&to=' + encodeURIComponent('3일 · 1인분 기준')],
-  ['9-tour', 'shot=가이드&sub=사용법&tour=1&beat=6']
+  ['9-tour', 'shot=가이드&sub=사용법&tour=1&beat=6'],
+  /*
+   * 2026-11-30 스토어 스크린샷 2판 — 검색 결과에 앞의 석 장이 작게 뜨므로 화면을 크게(좁은 폭 360 으로 찍어 확대) 보인다.
+   * 1~3 은 가입 없이 보는 예시(실제 엔진 결과), 4~6 은 로그인한 화면이다. 세 번째 칸은 기기 크기 [폭, 높이].
+   */
+  ['s1-pick', 'sample=normal', [360, 669]],
+  ['s2-sore', 'sample=sore', [360, 669]],
+  /* 이유 화면은 며칠 치(3일)를 누르기 전에 찍는다 — 고른 날수가 기기에 남아 다음 사진까지 3일 화면이 된다 */
+  ['s5-why', 'shot=추천&why=1', [360, 669]],
+  ['s3-shop', 'shot=추천&days=3&to=' + encodeURIComponent('3일 · 1인분 기준'), [360, 669]],
+  ['s3b-shop', 'sample=shop&to=' + encodeURIComponent('가족이 장 보러 갈 때도'), [360, 669]],
+  ['s4-search', 'shot=찾기&q=' + encodeURIComponent('자몽') + '&pick=' + encodeURIComponent('자몽'), [360, 669]],
+  ['s6-guide', 'shot=가이드&sub=암종 가이드', [360, 669]],
+  ['s7-diary', 'shot=기록', [360, 669]],
+  ['s8-supp', 'shot=영양제&to=' + encodeURIComponent('피하시는 편이 좋습니다'), [360, 669]]
 ]
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null
 
@@ -68,12 +82,12 @@ async function open(url) {
 
 await waitChrome()
 const ok = []
-for (const [name, query] of SHOTS) {
+for (const [name, query, size] of SHOTS) {
   if (ONLY && !ONLY.includes(name)) continue
   const { cdp, id } = await open('about:blank')
   await cdp.send('Page.enable')
   await cdp.send('Emulation.setDeviceMetricsOverride', {
-    width: W, height: H, deviceScaleFactor: DSF, mobile: true
+    width: size?.[0] ?? W, height: size?.[1] ?? H, deviceScaleFactor: DSF, mobile: true
   })
   await cdp.send('Page.navigate', { url: `http://localhost:8791/?${query}` })
 
@@ -87,10 +101,10 @@ for (const [name, query] of SHOTS) {
   }
   await sleep(600)
 
-  const size = await cdp.send('Runtime.evaluate', { expression: 'innerWidth', returnByValue: true })
+  const iw = await cdp.send('Runtime.evaluate', { expression: 'innerWidth', returnByValue: true })
   const shot = await cdp.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })
   writeFileSync(`${OUT}${name}.png`, Buffer.from(shot.result.data, 'base64'))
-  ok.push(`${name}  innerWidth=${size.result?.result?.value}  ready=${ready}`)
+  ok.push(`${name}  innerWidth=${iw.result?.result?.value}  ready=${ready}`)
   await fetch(`http://127.0.0.1:${PORT}/json/close/${id}`, { method: 'PUT' })
 }
 

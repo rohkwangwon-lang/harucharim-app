@@ -2,7 +2,7 @@ import { mayBeWholePack, WHOLE_PACK_NOTE } from '../lib/portion'
 import { useState } from 'react'
 import type { Food, MealSlot, PatientContext } from '../data/types'
 import { MEAL_SLOTS } from '../data/types'
-import { evaluateFood, howToLines } from '../engine/rules'
+import { evaluateFood, howToLines, verdictBecause } from '../engine/rules'
 import { foodContribution, missingMacros, NUTRIENT_META, fmt } from '../engine/nutrition'
 import { REF_BY_ID } from '../data/references'
 import { CiteList, RefLink } from './Sources'
@@ -58,6 +58,18 @@ export function FoodDetail({
             </div>
             {verdict.level && <LevelBadge level={verdict.level} />}
           </div>
+          {/* 판정이 무엇에 따른 것인지 — '피하세요' 가 평생 금지로 읽히지 않게(2026-11-30) */}
+          {(verdict.level === 'avoid' || verdict.level === 'caution') && (
+            <p className="mt-2 text-[12px] leading-relaxed text-stone-500">
+              {(() => {
+                const b = verdictBecause(verdict)
+                return b.names.length > 0 && (
+                  <strong className="text-stone-700">{b.names.join('·')} {b.only ? '때문에' : '등에 따라'} 붙은 판정입니다. </strong>
+                )
+              })()}
+              지금 넣어 두신 암종·치료 시기·증상·약을 기준으로 따진 것이라, 이것이 바뀌면 판정도 다시 따집니다.
+            </p>
+          )}
           {/* 어떻게 드시면 되는가 — 판정 바로 아래, 이유 글을 펴 보지 않아도 보이는 자리 */}
           {howToLines(verdict).length > 0 && (
             <div className="mt-2.5 rounded-lg bg-brand-50 px-3 py-2">

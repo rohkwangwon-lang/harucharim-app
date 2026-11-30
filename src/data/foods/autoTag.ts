@@ -334,6 +334,23 @@ function rawProduce(name: string, group?: string): boolean {
  */
 const NOT_UPF = /^(?:순두부|연두부|두부|건두부|검은깨두부|두부[ _/]칼슘강화|우유|흰우유|저지방 ?우유|무지방 ?우유|플레인 ?요[거구]르?트|된장|청국장|고추장|간장|참치 ?통조림.*)$/
 
+/* ── 신 것(감귤·토마토·식초) ─────────────────────────────────
+ *
+ * '산성강함' 은 구강점막염·식도염(방사선) 때 "맵고 시고 짜고 거친 것은 빼세요" 를 끌어오는 태그다(types.ts).
+ * 손으로 등록한 15종에만 붙어 있어, 받아 온 '귤 생것'·'오렌지 생것'·'토마토 생것'·'토마토 주스'·'미역초무침' 이
+ * 입안이 헌 분께 아무 말 없이 지나갔다(2026-11-30, 예시 화면을 만들다 방울토마토가 아침 추천에 오른 것을 보고 찾음).
+ * 패턴은 받아 온 이름을 군별로 훑어 골랐다. 레몬·유자 '맛' 을 낸 빵·케이크·아이스크림은 신 것이 아니라 단 것이라 군으로 뺀다.
+ * '프라임'(양파 레드프라임·프라임스테이크)·레몬그라스는 라임·레몬이 아니다.
+ */
+const ACID_GROUPS = new Set<string>(['과일', '채소', '음료', '가공식품', '유지·당류', '반찬·조림·볶음', '국·탕·찌개', '밥·면·죽 요리'])
+const ACID_FRUIT = /토마토|귤|오렌지|자몽|레몬|라임|유자|파인애플|키위|한라봉|천혜향|레드향|황금향|매실|식초|피클|초절임|케첩/
+const ACID_DISH = /초무침|냉채|냉국|매실\s?장아찌|우메보시/
+const ACID_NOT = /프라임|레몬\s?그라스|레몬\s?밤|잼|마멀레이드/
+export function isAcidic(name: string, group?: string): boolean {
+  if (!group || !ACID_GROUPS.has(group) || ACID_NOT.test(name)) return false
+  return ACID_FRUIT.test(name) || ACID_DISH.test(name)
+}
+
 /* 날것이지만 바다에서 오지 않은 것 — 비브리오 규칙에서 뺀다 */
 const LAND_RAW = /육회|육사시미|뭉티기|생간|간\s?회|천엽|처녑|날\s?달걀|날계란|닭\s?(가슴살)?\s?회|토리사시|말고기|^생햄/
 const ANIMAL_GROUPS = new Set(['어패류', '육류', '가금류·난류'])
@@ -344,6 +361,7 @@ export function withAutoTags(name: string, tags: FoodTag[], group?: string): Foo
     : tags
   const extra = autoTags(name).filter((t) => !kept.includes(t))
   if (rawProduce(name, group) && !kept.includes('생채소과일' as FoodTag)) extra.push('생채소과일' as FoodTag)
+  if (isAcidic(name, group) && !kept.includes('산성강함' as FoodTag)) extra.push('산성강함' as FoodTag)
   if (group && ANIMAL_GROUPS.has(group) && /생것/.test(name) && RAW_EATEN.test(name) &&
       !kept.includes('생식동물성' as FoodTag) && !extra.includes('생식동물성' as FoodTag)) {
     extra.push('생식동물성' as FoodTag)

@@ -207,7 +207,8 @@ export function activeInteractions(patient: PatientContext): InteractionHit[] {
     !i.unlessTaking || !i.unlessTaking.some((m) => meds.includes(m))
   return INTERACTIONS.filter((i) => meds.includes(i.agent) && also(i) && unless(i)).map((i) => ({
     interaction: i,
-    medicationName: i.agent
+    /* 화면에 이름으로 나간다 — id('tamoxifen')가 아니라 '타목시펜'(2026-11-30, 판정 근거 줄을 만들며 발견) */
+    medicationName: MEDICATIONS.find((m) => m.id === i.agent)?.name ?? i.agent
   }))
 }
 
@@ -344,6 +345,27 @@ export function howToLines(verdict: FoodVerdict): string[] {
   ].filter((x): x is { level: RuleLevel; text: string } => !!x.text)
   const kept = verdict.level === 'avoid' ? from.filter((x) => x.level === 'avoid') : from
   return [...new Set(kept.map((x) => x.text))]
+}
+
+/**
+ * '주의'·'피하세요' 가 무엇 때문에 붙었는가 — 증상과 약처럼 바뀌는 조건만 이름으로 든다(2026-11-30).
+ *
+ * 의료진은 조건부 판정으로 읽지만, 환자분은 '피하세요' 를 "이 음식은 이제 평생 안 된다" 로 읽기 쉽다(외부 평가 지적).
+ * 판정 바로 아래에 "구강점막염 때문에 붙은 판정" 처럼 조건을 밝혀, 그 조건이 풀리면 달라진다는 것을 알 수 있게 한다.
+ */
+export function verdictBecause(verdict: FoodVerdict): { names: string[]; only: boolean } {
+  if (verdict.level !== 'avoid' && verdict.level !== 'caution') return { names: [], only: false }
+  const out = new Set<string>()
+  /* 같은 수준에 암종·공통 규칙도 걸려 있으면 "증상 때문" 이라고만 말할 수 없다 — 그 증상이 풀려도 판정이 남는다 */
+  let others = false
+  for (const h of verdict.hits) {
+    if (h.rule.level !== verdict.level) continue
+    if (h.source === '증상' && h.sourceLabel) out.add(h.sourceLabel)
+    else if (h.source === '알레르기') out.add('고르신 알레르기')
+    else others = true
+  }
+  for (const h of verdict.interactions) if (h.interaction.level === verdict.level) out.add(h.medicationName)
+  return { names: [...out], only: !others }
 }
 
 export interface SupplementVerdict {

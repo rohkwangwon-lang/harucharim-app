@@ -289,8 +289,9 @@ export function MealPlan({
           desc={`${days}일 · 1인분 기준 ${list.itemCount}가지${pantry.size ? ` · 집에 있는 ${pantry.size}가지는 뺐습니다` : ''}. 괄호 안은 흔한 포장 단위, 양은 1인분 조리 가늠입니다. 산 것은 눌러 표시합니다.`}
           right={
             <div className="flex gap-1.5 print:hidden">
-              <button className="btn-outline py-1.5 text-xs" onClick={copy}>복사</button>
-              <button className="btn-outline py-1.5 text-xs" onClick={share}>보내기</button>
+              {/* 폭 360 기기(갤럭시 다수)에서 글자가 세로로 꺾였다(2026-11-30) — 줄바꿈을 막는다 */}
+              <button className="btn-outline whitespace-nowrap py-1.5 text-xs" onClick={copy}>복사</button>
+              <button className="btn-outline whitespace-nowrap py-1.5 text-xs" onClick={share}>보내기</button>
             </div>
           }
         >

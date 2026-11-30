@@ -36,10 +36,11 @@ for (const [f, s] of Object.entries(src)) {
   ok(!/href=\{`\$\{import\.meta\.env\.BASE_URL\}[^`]*\.html`\}/.test(s), `${f}: 앱 안 문서를 BASE_URL 로 걸음 — 아이폰 앱에서 열리지 않음 → pageUrl()`)
 }
 
-for (const f of ['RecommendedMenu', 'MealPlan', 'TodayMeals', 'Diary']) {
+for (const f of ['RecommendedMenu', 'MealPlan', 'TodayMeals', 'Diary', 'SamplePreview']) {   /* SamplePreview: 가입 없이 보는 예시(2026-11-30) */
   ok(/<MealSourcesCard\b/.test(src[`${dir}/${f}.tsx`] ?? ''), `${f}: 식단 화면에 '이 식단의 출처' 상자가 없음`)
 }
 ok(/<CiteList ids=\{\['espen2021', 'kdri2025'\]\}/.test(src[`${dir}/PatientPanel.tsx`] ?? ''), 'PatientPanel: 열량·단백질 목표에 출처가 없음')
+ok(/<CiteList ids=\{r\.refIds\}/.test(src[`${dir}/SamplePreview.tsx`] ?? ''), '가입 없이 보는 예시: 추천 이유에 출처 링크가 없음 — 애플 1.4.1')
 ok(/AllSourcesButton/.test(src['src/App.tsx']), "내 정보: '출처 전체 보기' 가 없음")
 ok(/id="all-sources"/.test(src[`${dir}/EvidenceGuide.tsx`] ?? ''), "가이드: 출처 전체 목록(#all-sources)이 없음 — '출처 전체 보기' 가 갈 곳이 없다")
 

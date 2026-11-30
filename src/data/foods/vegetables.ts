@@ -71,7 +71,7 @@ export const vegetables = [
     { gi: 30, note: '리코펜은 기름과 함께 가열할 때 흡수율이 크게 오른다' }),
   F('cherry-tomato', '방울토마토', '채소', 'ingredient', 100, '10개',
     { kcal: 20, carb: 4.3, protein: 1.0, fat: 0.2, sugar: 3.0, fiber: 1.4, na: 6, k: 250, ca: 12, p: 26, mg: 12, fe: 0.4, vitA: 45, vitC: 18 },
-    ['리코펜', '카로티노이드', '생식', '수분보충'], {}),
+    ['리코펜', '카로티노이드', '산성강함', '생식', '수분보충'], {}),
   F('cucumber', '오이', '채소', 'ingredient', 100, '1/2개',
     { kcal: 12, carb: 2.6, protein: 0.9, fat: 0.1, fiber: 0.9, na: 3, k: 160, ca: 20, p: 25, mg: 12, fe: 0.3, vitC: 10, vitK: 16 },
     ['생식', '수분보충', '저FODMAP'], {}),
