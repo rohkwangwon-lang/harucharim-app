@@ -52,7 +52,13 @@ export const CONDITION_RULES: Record<PatientCondition, NutritionRule[]> = {
 
   구강점막염: [
     {
-      id: 'cond-muc-avoid', softenWhenLosing: true, level: 'avoid', match: { tags: ['매운맛', '산성강함', '거친질감', '고나트륨'] },
+      /*
+       * '생채소' 를 더했다(2026-11-30 몸 상태별 점검). 아래 설명에 NCI 가 생채소를 피하라고 한다고 적어 놓고 정작 걸리는 표시에는 없어,
+       * 입안이 헌 분 식단에 깻잎·치커리·오이·적양배추·상추가 2,302끼니 중 218번 올랐다. NCI PDQ(Nutrition in Cancer Care, HP,
+       * 2024-09-20 갱신) 'Sore Mouth' 원문 "Avoid … Citrus foods. Spicy foods. Tomatoes and ketchup. Salty foods. Raw vegetables.
+       * Sharp, crunchy foods." 를 2026-11-30 다시 확인했다. 과일 갈래는 빼고 날 채소만(autoTag 의 생채소) — 데치거나 익힌 것은 걸리지 않는다.
+       */
+      id: 'cond-muc-avoid', softenWhenLosing: true, level: 'avoid', match: { tags: ['매운맛', '산성강함', '거친질감', '고나트륨', '생채소'] },
       title: '맵고 시고 짜고 거친 것 — 네 가지를 모두 빼세요',
       reason:
         /*
@@ -98,7 +104,12 @@ export const CONDITION_RULES: Record<PatientCondition, NutritionRule[]> = {
       evidence: 'G', refIds: ['nci-pdq-nutrition']
     },
     {
-      id: 'cond-diar-avoid', softenWhenLosing: true, level: 'avoid', match: { tags: ['유당함유', '고지방', '고식이섬유', '카페인', '매운맛', '가스유발'] },
+      /*
+       * '단음식' 을 더했다(2026-11-30 몸 상태별 점검). NCI PDQ 설사 항목 원문은 피할 것에 "High-sugar foods" 를 함께 드는데
+       * (2026-11-30 원문 재확인) 이 규칙에 빠져 있어, 설사가 있는 분 식단에 단팥빵이 2,259끼니 중 118번 올랐다.
+       * '고당' 을 그대로 넣으면 바나나(설사 때 오히려 권함)·생과일·장류까지 걸리므로 단 음료·간식·가공식품·빵만(autoTag 의 단음식).
+       */
+      id: 'cond-diar-avoid', softenWhenLosing: true, level: 'avoid', match: { tags: ['유당함유', '고지방', '고식이섬유', '카페인', '매운맛', '가스유발', '단음식'] },
       title: '유당·기름진 음식·거친 섬유·카페인은 설사를 악화시킵니다',
       reason:
         /*
@@ -106,7 +117,7 @@ export const CONDITION_RULES: Record<PatientCondition, NutritionRule[]> = {
          * '지방은 담즙산 흡수 장애로' 같은 기전 설명은 근거 없이 일반화한 것이라 뺐다.
          */
         '미국 국립암연구소(NCI)는 설사가 있을 때 우유 같은 유제품(유당을 뺀 것은 괜찮음), 기름지고 튀긴 음식, ' +
-        '섬유가 많은 음식, 카페인 음료, 매운 음식, 가스를 만드는 음식을 피하도록 안내합니다.',
+        '섬유가 많은 음식, 당이 많은 음식, 카페인 음료, 매운 음식, 가스를 만드는 음식을 피하도록 안내합니다.',
       evidence: 'G', refIds: ['nci-pdq-nutrition']
     }
   ],
@@ -391,11 +402,12 @@ export const CONDITION_RULES: Record<PatientCondition, NutritionRule[]> = {
        *  · 범위: 고당 태그로 포도·망고 같은 생과일과 고추장·된장 같은 장류에 '피하세요' 가 붙었다. 합의문은 오히려
        *    과일·채소를 권한다. 생과일과 장류·채소·해조·곡류를 빼고 단 음료·간식·가공식품 쪽으로 한정한다.
        */
+      /*
+       * 2026-11-30 — 위 갈래 한정을 autoTag 의 '단음식' 표시로 옮겼다(같은 갈래 + 빵). 단팥빵(1개에 당 20 g)이 '곡류·전분' 이라
+       * 갈래 문에서 빠져, 위를 절제하신 분 식단에 2,662끼니 중 60번 올랐다. 곡류를 통째로 열면 고구마까지 걸려 이름(빵)으로 더했다.
+       */
       id: 'cond-gx-dumping', level: 'avoid',
-      match: {
-        restrictGroups: ['음료', '간식·디저트', '가공식품', '유지·당류', '우유·유제품', '과일', '밥·면·죽 요리', '반찬·조림·볶음', '외식·프랜차이즈'],
-        tags: ['고당'], excludeTags: ['생채소과일']
-      },
+      match: { tags: ['단음식'] },
       title: '농축된 단 음식은 덤핑증후군을 일으킵니다',
       reason:
         '주스·사이다·꿀물처럼 당이 농축된 단 음료와 단 음식이 원인이 됩니다. ' +

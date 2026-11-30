@@ -344,11 +344,27 @@ const NOT_UPF = /^(?:순두부|연두부|두부|건두부|검은깨두부|두부
  */
 const ACID_GROUPS = new Set<string>(['과일', '채소', '음료', '가공식품', '유지·당류', '반찬·조림·볶음', '국·탕·찌개', '밥·면·죽 요리'])
 const ACID_FRUIT = /토마토|귤|오렌지|자몽|레몬|라임|유자|파인애플|키위|한라봉|천혜향|레드향|황금향|매실|식초|피클|초절임|케첩/
-const ACID_DISH = /초무침|냉채|냉국|매실\s?장아찌|우메보시/
+const ACID_DISH = /초무침|냉채|냉국|매실\s?장아찌|우메보시|백김치|동치미|나박김치|물김치/   /* 익은 김치는 젖산으로 시다(2026-11-30) */
 const ACID_NOT = /프라임|레몬\s?그라스|레몬\s?밤|잼|마멀레이드/
 export function isAcidic(name: string, group?: string): boolean {
   if (!group || !ACID_GROUPS.has(group) || ACID_NOT.test(name)) return false
   return ACID_FRUIT.test(name) || ACID_DISH.test(name)
+}
+
+/* ── 갈래로 나누어 다시 붙이는 표시(2026-11-30) ────────────────
+ * 규칙을 새로 만들지 않고 기존 규칙이 원래 설명대로 걸리게 하려는 것이다.
+ *  · 생채소 = 생채소과일 − 과일 갈래 — 구강점막염(NCI 'Raw vegetables')
+ *  · 단음식 = 고당 ∩ (단 음료·간식·가공식품·유제품·과일 가공품·요리 갈래 ∪ 빵) − 생채소과일 — 덤핑·설사(NCI 'High-sugar foods')
+ *    단팥빵은 '곡류·전분' 이라 갈래로는 빠져 이름(빵)으로 잡는다. 고구마는 통째 먹는 녹말이라 넣지 않는다.
+ */
+const SWEET_GROUPS = new Set<string>(['음료', '간식·디저트', '가공식품', '유지·당류', '우유·유제품', '과일', '밥·면·죽 요리', '반찬·조림·볶음', '외식·프랜차이즈'])
+export function withDerivedTags(tags: FoodTag[], name: string, group: string): FoodTag[] {
+  const out = [...tags]
+  const raw = tags.includes('생채소과일' as FoodTag)
+  if (raw && group !== '과일' && !out.includes('생채소' as FoodTag)) out.push('생채소' as FoodTag)
+  if (tags.includes('고당' as FoodTag) && !raw && (SWEET_GROUPS.has(group) || (group === '곡류·전분' && /빵/.test(name))) &&
+      !out.includes('단음식' as FoodTag)) out.push('단음식' as FoodTag)
+  return out.length === tags.length ? tags : out
 }
 
 /* 날것이지만 바다에서 오지 않은 것 — 비브리오 규칙에서 뺀다 */

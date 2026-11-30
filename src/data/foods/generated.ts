@@ -1,5 +1,5 @@
 import type { Food, FoodGroup, FoodTag, NutrientKey, Nutrients } from '../types'
-import { displayName, drinkTag, sodiumTag, withAutoTags } from './autoTag'
+import { displayName, drinkTag, sodiumTag, withAutoTags, withDerivedTags } from './autoTag'
 import packed from './generated-core.json'
 
 /**
@@ -51,6 +51,8 @@ export function rowToFood(
   const baseTags = dense ? rawTags.filter((t) => t !== ('나트륨농도높음' as FoodTag)) : rawTags
   const judged = sodiumTag(withAutoTags(name, baseTags, group), per100.na, servingG)
   const salted = dense && !judged.includes('고나트륨' as FoodTag) ? [...judged, '고나트륨' as FoodTag] : judged
+  /* 생채소·단음식(2026-11-30) — 갈래로 나누어 다시 붙인다 */
+  const derived = withDerivedTags(salted, name, group)
   const food: Food = {
     id,
     /* 보이는 이름은 다듬고, 태그는 원본 이름으로 판정한다 */
@@ -60,7 +62,7 @@ export function rowToFood(
     /* 1회 섭취참고량인 것과 포장 무게인 것이 섞여 있어 '제공량' 이라 하지 않는다 */
     serving: { g: servingG, label: `1회 기준 ${servingG} g` },
     per100,
-    tags: drinkTag(salted, name, group),
+    tags: drinkTag(derived, name, group),
     src: 'kfda',
     auto: true
   }

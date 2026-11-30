@@ -27,6 +27,7 @@ node_modules/.bin/jiti scripts/checks/sense.ts    # 상식 — 권장의 이유�
 node_modules/.bin/jiti scripts/checks/restore.ts  # 저장된 자료가 낡았거나 깨졌어도 앱이 열리는가
 node_modules/.bin/jiti scripts/checks/docs.ts     # 문서(질의서·스토어 원고·발표 자료)에 적은 숫자가 앱과 같은가
 node_modules/.bin/jiti scripts/checks/sample.ts   # 가입 없이 보는 한 끼 예시 — 한 상의 꼴, 입안이 헌 날 빠지는 것, 장보기, '피하세요' 가 무엇 때문인지
+node_modules/.bin/jiti scripts/checks/variety.ts  # 같은 주재료 되풀이·반찬 없는 밥상·찌개 담은 점심·몸 상태별(입안 헐음·덤핑·설사·호중구) 어긋남
 node_modules/.bin/jiti scripts/checks/sodium.ts   # 나트륨 값이 살아 있는가 — 쉼표·믿기 어려운 저값·행 번호·1회량, 헛경보 쪽까지
 node_modules/.bin/jiti scripts/checks/safety.ts   # 2026-10-15 안전 검토 — 식단 균형·다시 구성·연하곤란 질감·날것·와파린 두 길·옥살리플라틴·스타후르츠·응급 안내
 node_modules/.bin/jiti scripts/checks/swipe.ts    # 왼쪽 끝에서 밀어 뒤로(2026-11-18) — 가장자리·세로 스크롤 구분, 덮개 창 > 하위 화면 > 앞 탭 순서

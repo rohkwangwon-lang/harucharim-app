@@ -538,6 +538,8 @@ export function buildDayMenu(
   const micros = microTargets(patient)
   /* 신장이 걸리는 분만 단백질에 뚜껑을 씌운다 */
   const renalCap = renalProteinCap(patient)
+  /* 두부·달걀 요리를 하루 몇 번까지(keyClash) — 부드러운 것만 드실 수 있는 날은 두 번 */
+  dayKeyCap = patient.conditions.some((c) => c === '연하곤란' || c === '구강점막염') ? 2 : 1
   /*
    * '다시 구성' 을 누르셨는가.
    *
@@ -546,6 +548,15 @@ export function buildDayMenu(
    */
   const retry = (opts.nonce ?? 0) > 0
   const recent = opts.recent ?? new Map<string, number>()
+  /*
+   * 두부·달걀이 어제와 그제 모두 올랐으면 오늘은 쉰다(2026-11-30) — 하루 한 번으로 묶어도 날마다 두부였다.
+   * 기록·며칠 치의 앞날에서 '며칠 전에 무엇을' 만 알면 되므로, 식품 번호를 주재료로 옮겨 둔다.
+   */
+  restDays.clear()
+  for (const k of DAY_CAPPED) {
+    const on = (ago: number) => [...recent].some(([id, a]) => a === ago && FOOD_BY_ID[id] && keyIngredients(FOOD_BY_ID[id].name).includes(k))
+    if (on(1) && on(2)) restDays.add(k)
+  }
   /*
    * 그날의 차례.
    *
@@ -1779,6 +1790,11 @@ export function buildDayMenu(
    */
   {
     const naLimit2 = naLimit
+    /*
+     * 두 번 돈다(2026-11-30). 한 번에 한 가지씩만 더하니, 반찬이 없던 상은 한 가지에서 멈췄다 —
+     * 밥상의 반찬이 0 가지 7–17 %, 1 가지 33–46 % 였다. 두 번째 바퀴는 여유가 있을 때만 한 가지를 더 놓는다(문은 같다).
+     */
+    for (let pass = 0; pass < 2; pass++)
     for (const slot of ['아침', '점심', '저녁'] as MealSlot[]) {
       const here = meals[slot]
       if (here.length === 0) continue
@@ -1812,8 +1828,29 @@ export function buildDayMenu(
        * 그래서 있던 반찬을 반으로 줄이고 그 자리에 다른 반찬을 반접시 놓는다.
        * 하루 합계는 그대로이면서 상은 한식다워진다.
        */
-      const halve = room.kcal < 55 || room.protein < 3
+      let halve = room.kcal < 55 || room.protein < 3
       const victim = sides.find((e) => e.origin !== 'chosen' && e.servings === 1)
+      /*
+       * 반찬이 하나도 없는데 나눌 반찬도 없으면 — 그 끼니에 앱이 놓은 후식(과일·우유) 하나를 반찬으로 바꾼다(2026-11-30).
+       *
+       * 찌개를 직접 담으신 날이 그랬다. 찌개가 열량·나트륨을 차지해 하루가 차면, 반찬을 '반으로 나눠' 놓는 길밖에 없는데
+       * 나눌 반찬이 없어 그대로 건너뛰었다 — 점심에 된장찌개를 담으시면 밥 + 찌개 + 과일로 끝나는 상이 둘 중 하나였다.
+       * 과일은 간식으로도 드실 수 있지만 반찬은 밥상에만 놓인다. 바꾼 뒤 하루 열량이 하단 아래로 내려가는 수는 두지 않는다.
+       */
+      let dropped: MenuEntry | undefined
+      if (halve && !victim && sides.length === 0) {
+        const d = here.find((e) => e.origin !== 'chosen' && mealRole(e.food) === 'dessert')
+        if (d) {
+          const back = foodContribution(d.food, d.servings)
+          here.splice(here.indexOf(d), 1)
+          foodTotals = addTotals(foodTotals, negate(back))
+          room.kcal += back.kcal ?? 0
+          room.na += back.na ?? 0
+          room.protein += back.protein ?? 0
+          dropped = d
+          halve = false
+        }
+      }
       if (halve && !victim) continue
       /*
        * 나누는 것은 하루 열량이 이미 찼을 때만 한다.
@@ -1824,6 +1861,7 @@ export function buildDayMenu(
        * 상 모양은 배가 부른 다음의 이야기다 — 모자란 날에는 나누지 않는다.
        */
       if (halve && (cur.kcal ?? 0) < target.kcal[0]) continue
+      const droppedKcal = dropped ? (foodContribution(dropped.food, dropped.servings).kcal ?? 0) : 0
 
       /*
        * 나물 한 접시까지 단백질로 막지는 않는다.
@@ -1852,13 +1890,20 @@ export function buildDayMenu(
           return here.filter((x) => x.food.group === c.food.group).length < capG
         })
         .filter((c) => c.kcal * (halve ? 0.5 : 1) <= Math.min(150, room.kcal) &&
-                       c.na * (halve ? 0.5 : 1) <= Math.max(280, room.na * 0.5) &&
+                       /*
+                        * 첫 바퀴는 나물 한 접시(280 mg)까지 열어 주던 그대로다. 두 번째 바퀴와 과일을 반찬으로 바꿀 때는
+                        * 남은 나트륨 안에서만(2026-11-30) — 그 문을 두 번 열었더니 하루 나트륨이 상한의 1.5배를 넘는 날이 생겼다.
+                        * 이미 상한을 넘긴 날에는 첫 바퀴도 거의 싱거운 것(60 mg)만.
+                        */
+                       c.na * (halve ? 0.5 : 1) <= (pass === 0 && !dropped ? (room.na > 0 ? Math.max(280, room.na * 0.5) : 60) : room.na * 0.5) &&
                        c.protein * (halve ? 0.5 : 1) <= room.protein)
         /* 반찬 한 가지를 더 놓을 때는 가벼운 쪽이 낫다 — 상은 갖추되 하루는 지킨다 */
         .filter((c) => c.kcal <= (halve ? 150 : 200))
         /* 나눠 담을 때는 덜어낸 만큼은 채워야 한다 — 접시만 늘고 밥상이 헐거워지면 안 된다 */
         .filter((c) => !halve || !victim ||
           c.kcal * 0.5 >= (foodContribution(victim.food, 0.5).kcal ?? 0) * 0.75)
+        /* 후식을 바꿔 놓을 때는 하루 열량이 하단 아래로 내려가지 않게 */
+        .filter((c) => !dropped || (cur.kcal ?? 0) - droppedKcal + c.kcal >= target.kcal[0])
       /*
        * 이 자리에서는 되풀이를 허용하지 않는다.
        *
@@ -1874,6 +1919,11 @@ export function buildDayMenu(
         if (halve && victim) {
           victim.servings = 1
           foodTotals = addTotals(foodTotals, foodContribution(victim.food, 0.5))
+        }
+        /* 덜어 낸 후식도 도로 놓는다 */
+        if (dropped) {
+          here.push(dropped)
+          foodTotals = addTotals(foodTotals, foodContribution(dropped.food, dropped.servings))
         }
         continue
       }
@@ -2044,7 +2094,14 @@ export function buildDayMenu(
             const k = (base.kcal ?? 0) + c.kcal * victim!.e.servings
             return v >= Math.min(m.min!, base[m.key] ?? 0) && v <= m.max! && k >= floor.kcal && k <= kCap * 1.03
           })
-          .sort(byScore)[0]
+          /*
+           * 하한~상한 안에 드는 것을 먼저(2026-11-30). 상한을 넘겼다고 바꾸다가 하한 아래로 떨어뜨리는 수(163 → 50 µg)를
+           * 점수만 보고 골랐다 — 넘친 날을 모자란 날로 바꾼 셈이다.
+           */
+          .sort((a, b) => {
+            const land = (c: Cand) => (base[m.key] ?? 0) + (c.micro[m.key] ?? 0) * victim!.e.servings >= m.min! ? 1 : 0
+            return land(b) - land(a) || byScore(a, b)
+          })[0]
         if (!swap) break
         const part = victim.e.servings
         meals[victim.slot].splice(meals[victim.slot].indexOf(victim.e), 1, {
@@ -2062,15 +2119,21 @@ export function buildDayMenu(
       const lack = m.min - now
       const roomUp = m.max! - now
       let done = false
+      /*
+       * 놓을 자리가 있는 것 중에서 고른다(2026-11-30). 점수 1등을 먼저 고르고 자리를 나중에 찾았더니,
+       * 주재료 겹침(keyClash — 시금치계란말이는 달걀)으로 1등이 막히면 2등을 보지 않고 포기해 비타민 K 가 0 µg 인 날이 생겼다.
+       */
+      const placeFor = (c: Cand) => (['저녁', '점심'] as MealSlot[]).find((s) => meals[s].length > 0 && slotsFor(c.food).includes(s) &&
+        !sideClash(meals, s, c.food))
       for (const part of [1, 0.5]) {
         const pick = candidates
           .filter((c) => !used.has(c.food.id) && isAnchorDish(c.food) && mealRole(c.food) === 'side')
           .map((c) => ({ c, v: (c.micro[m.key] ?? 0) * part, k: c.kcal * part }))
           .filter((x) => x.v >= lack && x.v <= roomUp && (running().kcal ?? 0) + x.k <= kCap * 1.03)
+          .filter((x) => placeFor(x.c) !== undefined)
           .sort((a, b) => byScore(a.c, b.c))[0]
         if (!pick) continue
-        const slot = (['저녁', '점심'] as MealSlot[]).find((s) => meals[s].length > 0 && slotsFor(pick.c.food).includes(s) &&
-          !sideClash(meals, s, pick.c.food))
+        const slot = placeFor(pick.c)
         if (!slot) continue
         used.add(pick.c.food.id)
         foodTotals = addTotals(foodTotals, foodContribution(pick.c.food, part))
@@ -2107,6 +2170,40 @@ export function buildDayMenu(
         })
         used.add(swap.food.id)
         foodTotals = addTotals(addTotals(foodTotals, negate(freed)), foodContribution(swap.food, 1))
+        break
+      }
+      if ((running()[m.key] ?? 0) >= m.min) continue
+      /*
+       * 그래도 모자라면 과일·우유 하나를 잎채소 반찬으로 바꾼다(2026-11-30).
+       * 하루 열량이 차 있고 점심·저녁에 바꿀 반찬도 없으면(밥 + 백숙, 밥 + 오리구이) 비타민 K 가 0 µg 인 날이 생겼다.
+       * 간식 과일은 빠져도 되지만 와파린을 드시는 분의 비타민 K 는 날마다 비슷해야 한다.
+       */
+      const desserts = MEAL_SLOTS.flatMap((s0) => meals[s0].filter((e) => e.origin === 'added' && mealRole(e.food) === 'dessert').map((e) => ({ s0, e })))
+      for (const { s0, e } of desserts) {
+        const freed = foodContribution(e.food, e.servings)
+        const base = addTotals(running(), negate(freed))
+        const need = m.min - (base[m.key] ?? 0)
+        const pick2 = candidates
+          .filter((c) => !used.has(c.food.id) && isAnchorDish(c.food) && mealRole(c.food) === 'side')
+          .filter((c) => {
+            const v = c.micro[m.key] ?? 0
+            const k = (base.kcal ?? 0) + c.kcal
+            return v >= need && (base[m.key] ?? 0) + v <= m.max! && k <= kCap * 1.03 && k >= floor.kcal
+          })
+          .map((c) => ({ c, slot: placeFor(c) }))
+          .filter((x) => x.slot !== undefined)
+          .sort((a, b) => byScore(a.c, b.c))[0]
+        if (!pick2) continue
+        meals[s0].splice(meals[s0].indexOf(e), 1)
+        foodTotals = addTotals(foodTotals, negate(freed))
+        used.add(pick2.c.food.id)
+        foodTotals = addTotals(foodTotals, foodContribution(pick2.c.food, 1))
+        meals[pick2.slot!].push({
+          food: pick2.c.food, servings: 1, origin: 'added',
+          contribution: '비타민 K 를 날마다 비슷하게',
+          ruleTitle: '와파린을 드시는 동안 비타민 K 는 끊는 것이 아니라 날마다 비슷하게 드시는 것이 원칙입니다.',
+          refIds: [], seasonal: pick2.c.seasonal
+        })
         break
       }
     }
@@ -2415,9 +2512,49 @@ function sameIngredient(
   })
 }
 
+/*
+ * 주재료가 같은 요리(2026-11-30).
+ *
+ * 같은 것인지를 요리 이름으로만 보아서, 두부부침·두부조림·청경채 두부덮밥·채소 두부완자는 서로 다른 것으로 셌다.
+ * 그래서 두부가 끼니의 40–51 % 에 올랐고, 한 끼에 두부 요리가 둘인 상이 6–10 %, 사흘 치에 두부 요리가 가운데값 6개였다.
+ * 주재료를 이름에서 읽어, 한 끼에는 같은 주재료 요리를 하나만, 두부·달걀·된장류는 하루에 dayKeyCap 번까지만 놓는다.
+ * 부드러운 음식만 드실 수 있는 날(연하곤란·구강점막염)에는 두부·달걀이 몇 안 되는 단백질 반찬이라 하루 두 번까지 둔다.
+ */
+const KEY_ING: [string, RegExp][] = [
+  ['두부', /두부/], ['달걀', /계란|달걀|에그/], ['닭', /닭/], ['돼지', /돼지|제육|삼겹|보쌈|수육/],
+  ['소', /소고기|쇠고기|불고기|우둔|양지|사태|소갈비/], ['연어', /연어/], ['고등어', /고등어/], ['참치', /참치/],
+  ['대구', /대구/], ['오징어', /오징어/], ['새우', /새우/],
+  /* 된장·청국장 — 된장찌개와 청국장이 한 상에 나란히 오르고, 된장국·된장찌개가 하루 두 끼에 올랐다(2026-11-30) */
+  ['장', /된장|청국장|쌈장|낫토/], ['콩', /콩자반|콩조림|검은콩|서리태|콩국|비지/]
+]
+const DAY_CAPPED = new Set(['두부', '달걀', '장'])
+export function keyIngredients(name: string): string[] {
+  return KEY_ING.filter(([, re]) => re.test(name)).map(([k]) => k)
+}
+/** 하루에 두부·달걀 요리를 몇 번까지 — buildDayMenu 가 환자에 맞춰 정한다 */
+let dayKeyCap = 1
+/** 어제·그제 모두 올라 오늘은 쉬는 주재료 */
+const restDays = new Set<string>()
+
+function keyClash(meals: Record<MealSlot, MenuEntry[]>, to: MealSlot, food: Food, replacing?: MenuEntry): boolean {
+  if (mealRole(food) === 'supp') return false
+  const keys = keyIngredients(food.name)
+  if (keys.length === 0) return false
+  if (meals[to].some((e) => e !== replacing && mealRole(e.food) !== 'supp' && keyIngredients(e.food.name).some((k) => keys.includes(k)))) return true
+  for (const k of keys) {
+    if (!DAY_CAPPED.has(k)) continue
+    if (restDays.has(k)) return true
+    let n = 0
+    for (const sl of MEAL_SLOTS) for (const e of meals[sl]) if (e !== replacing && keyIngredients(e.food.name).includes(k)) n++
+    if (n >= dayKeyCap) return true
+  }
+  return false
+}
+
 function sideClash(meals: Record<MealSlot, MenuEntry[]>, to: MealSlot, food: Food, replacing?: MenuEntry): boolean {
   const here = meals[to].filter((e) => e !== replacing)
   if (isGarnish(food) && here.some((e) => isGarnish(e.food))) return true
+  if (keyClash(meals, to, food, replacing)) return true
 
   /*
    * 국은 한 끼니에 하나다.
