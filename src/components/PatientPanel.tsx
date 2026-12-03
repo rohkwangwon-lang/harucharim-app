@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { CiteList } from './Sources'
 import type { PatientContext, PatientCondition, Phase, CancerSubtype } from '../data/types'
 import { SUBTYPE_OPTIONS } from '../data/types'
-import { CANCERS } from '../data/cancers'
+import { CancerPicker } from './CancerPicker'
 import { childrenOf, toggleMedication, visibleMedications } from '../data/interactions'
 import { nutritionRisk, personalTarget } from '../engine/nutrition'
 import { CANCER_BY_ID } from '../data/cancers'
@@ -74,22 +74,7 @@ export function PatientPanel({
   return (
     <div>
       <Section title="암종" desc="선택한 암종에 따라 권고와 경고가 완전히 달라집니다.">
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {CANCERS.map((c) => (
-            <button
-              key={c.id}
-              // 암종을 바꾸면 이전 암종의 세부 사항은 뜻을 잃는다 — 같이 비운다
-              onClick={() => onChange({ cancer: c.id, subtypes: [] })}
-              className={`rounded-xl border px-3 py-2.5 text-left text-sm font-medium transition-colors ${
-                patient.cancer === c.id
-                  ? 'border-brand-500 bg-brand-50 text-brand-800'
-                  : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
-              }`}
-            >
-              {c.name}
-            </button>
-          ))}
-        </div>
+        <CancerPicker patient={patient} onChange={onChange} wide />
       </Section>
 
       {subtypeOptions && (

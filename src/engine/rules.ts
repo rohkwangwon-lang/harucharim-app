@@ -111,7 +111,8 @@ function appliesToPhase(rule: NutritionRule, patient: PatientContext): boolean {
 function appliesToSubtype(rule: NutritionRule, patient: PatientContext): boolean {
   if (!rule.subtypes || rule.subtypes.length === 0) return true
   const mine = patient.subtypes ?? []
-  if (mine.length === 0) return true
+  /* 고르신 분께만 하는 말(저요오드식·휘플 뒤 효소·이식 뒤 식품 안전)은 안 고르셨으면 켜지 않는다 */
+  if (mine.length === 0) return !rule.subtypesStrict
   return rule.subtypes.some((t) => mine.includes(t))
 }
 

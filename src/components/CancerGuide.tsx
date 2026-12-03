@@ -1,6 +1,7 @@
 import type { PatientContext, Phase, CancerSubtype } from '../data/types'
 import { SUBTYPE_OPTIONS } from '../data/types'
 import { CANCER_BY_ID } from '../data/cancers'
+import { cancerDisplayName } from '../data/cancerCatalog'
 import { CiteList } from './Sources'
 import { EvidenceBadge, LevelBadge, Section } from './ui'
 
@@ -36,7 +37,7 @@ export function CancerGuide({ patient }: { patient: PatientContext }) {
 
   return (
     <div>
-      <Section title={p.name}>
+      <Section title={cancerDisplayName(patient, p.name)}>
         <div className="card p-4">
           <p className="text-sm leading-relaxed text-stone-700">{p.summary}</p>
         </div>
@@ -75,7 +76,16 @@ export function CancerGuide({ patient }: { patient: PatientContext }) {
         )}
       </Section>
 
-      <Section
+      {p.rules.length === 0 && (
+        <Section title="권고 목록">
+          <div className="card p-4 text-sm leading-relaxed text-stone-700">
+            이 암에 따로 붙는 권고는 없습니다. 암종에 따라 먹는 것을 달리하라는 근거가 아직 없거나 약해서입니다.
+            대신 모든 암 환자에게 공통인 권고와, 치료 시기·증상·드시는 약에 따른 권고가 식단과 음식 판정에 그대로 적용됩니다.
+          </div>
+        </Section>
+      )}
+
+      {p.rules.length > 0 && <Section
         title="권고 목록"
         desc={
           `${shown.length}개 항목 — 치료 시기와 무관하게 전부 보여 드립니다.` +
@@ -110,7 +120,7 @@ export function CancerGuide({ patient }: { patient: PatientContext }) {
               </div>
             ))}
         </div>
-      </Section>
+      </Section>}
 
       <Section title="시기별 실무 지침">
         <div className="space-y-2">

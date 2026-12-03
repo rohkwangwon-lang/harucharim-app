@@ -7,6 +7,7 @@ import { FOOD_BY_ID, MISSING_FOOD_NAME } from '../data/foods'
 import { missingFoodNote } from '../lib/extFoods'
 import { SUPPLEMENT_BY_ID } from '../data/supplements'
 import { CANCER_BY_ID } from '../data/cancers'
+import { cancerDisplayName } from '../data/cancerCatalog'
 import { buildDayMenu, currentSeason, dayNotes, fiberGoal, ideasFromIngredients, intakeTrend, microUnknownNames, naUnknownNames, planNotes, recentFoods } from '../engine/menu'
 import { evaluateFood, evaluateSelection, howToLines } from '../engine/rules'
 import { foodContribution, observedWeightGain, personalTarget, renalProteinCap, sumIntake, targetNotes } from '../engine/nutrition'
@@ -248,7 +249,7 @@ export function TodayMeals({
       <div className="mb-4 rounded-2xl border border-brand-200 bg-brand-50/60 px-4 py-3.5">
         <p className="text-xs font-bold uppercase tracking-wide text-brand-700">나만의 식단 구성</p>
         <p className="mt-1 text-sm font-semibold text-stone-900">
-          {profile.name} · {currentSeason()}철 · {patient.weightKg} kg 기준
+          {cancerDisplayName(patient, profile.name)} · {currentSeason()}철 · {patient.weightKg} kg 기준
         </p>
         <p className="mt-1 text-xs leading-relaxed text-stone-600">
           아침·오전간식·점심·오후간식·저녁을 <strong>모두 합한 것이 하루 치</strong>입니다. 한 끼 분량이 아닙니다.
@@ -338,7 +339,7 @@ export function TodayMeals({
                 드시고 싶은 메뉴를 찾아 채우시면 <strong>검증하고 평가해 드립니다.</strong>
                 <br />
                 전부 채우지 않으셔도 됩니다. 필요한 끼니만 채우시면 나머지는{' '}
-                <strong>영양을 따져 {profile.name}에 맞는 식단으로 추천</strong>해 드립니다.
+                <strong>영양을 따져 {profile.id === 'other' ? '지금 상태' : profile.name}에 맞는 식단으로 추천</strong>해 드립니다.
               </>
             ) : (
               <>
@@ -659,7 +660,7 @@ function ExerciseAdvice({
   trend: { recordedDays: number; avgKcal: number; overDays: number; gain: { pct: number; days: number } | null } | null
 }) {
   const plan = EXERCISE_BY_CANCER[patient.cancer]
-  const main = plan.items[0] ?? BASE_EXERCISE[0]
+  const main = plan?.items[0] ?? BASE_EXERCISE[0]
   const walk = BASE_EXERCISE[0]
   const strength = BASE_EXERCISE[1]
 

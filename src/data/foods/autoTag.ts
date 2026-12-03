@@ -358,8 +358,20 @@ export function isAcidic(name: string, group?: string): boolean {
  *    단팥빵은 '곡류·전분' 이라 갈래로는 빠져 이름(빵)으로 잡는다. 고구마는 통째 먹는 녹말이라 넣지 않는다.
  */
 const SWEET_GROUPS = new Set<string>(['음료', '간식·디저트', '가공식품', '유지·당류', '우유·유제품', '과일', '밥·면·죽 요리', '반찬·조림·볶음', '외식·프랜차이즈'])
+/*
+ * 해조류(2026-12-04, 갑상선암 저요오드식).
+ * '김' 은 튀김·김치·김장 안에도 들어 있어 앞뒤를 막는다. 미역취는 취나물(채소)이다.
+ * 해조·버섯 군의 버섯은 빼고, 클로렐라(민물 조류)·우무·한천(해조를 끓여 걸러 굳힌 것)도 뺀다.
+ */
+const SEA_NAME = /(?<!튀)김(?!치|칫|장)|미역(?!취)|다시마|파래|톳|매생이|꼬시래기|모자반|감태|청각|해초|곰피/
+const NOT_SEA_IN_GROUP = /버섯|동충하초|포타벨라|클로렐라|우무|한천/
+export function isSeaweed(name: string, group: string): boolean {
+  return (group === '해조·버섯' && !NOT_SEA_IN_GROUP.test(name)) || SEA_NAME.test(name)
+}
+
 export function withDerivedTags(tags: FoodTag[], name: string, group: string): FoodTag[] {
   const out = [...tags]
+  if (isSeaweed(name, group) && !out.includes('해조류' as FoodTag)) out.push('해조류' as FoodTag)
   const raw = tags.includes('생채소과일' as FoodTag)
   if (raw && group !== '과일' && !out.includes('생채소' as FoodTag)) out.push('생채소' as FoodTag)
   if (tags.includes('고당' as FoodTag) && !raw && (SWEET_GROUPS.has(group) || (group === '곡류·전분' && /빵/.test(name))) &&

@@ -163,7 +163,11 @@ export const BONE_METS_NOTE = {
 
 /* ────────────────────── 암종별 ────────────────────── */
 
-export const EXERCISE_BY_CANCER: Record<CancerId, ExercisePlan> = {
+/*
+ * 암종별 운동 — 근거를 정리한 열 암종만 둔다. 2026-12-04 에 더한 갑상선암·혈액암·담도·담낭암·그 밖의 암은
+ * 암종에 맞춘 운동 처방 근거를 따로 정리하지 않아, 모든 암 환자에게 공통인 기본 운동(BASE_EXERCISE)만 보여 드린다.
+ */
+export const EXERCISE_BY_CANCER: Partial<Record<CancerId, ExercisePlan>> = {
   breast: {
     summary:
       '유방암은 운동 근거가 가장 잘 쌓인 암종입니다. 특히 오랫동안 "수술한 쪽 팔로 무거운 것을 들지 말라"고 해 왔지만, ' +

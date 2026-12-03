@@ -431,7 +431,7 @@ export const REFERENCES: Reference[] = [
     citation: 'Hart PA, et al. Type 3c (pancreatogenic) diabetes mellitus secondary to chronic pancreatitis and pancreatic cancer. Lancet Gastroenterol Hepatol. 2016;1(3):226-237. (인슐린 부족이 핵심 기전 · 만성 췌장염 당뇨 36명 중 인슐린 사용자 78 % 저혈당, 17 % 중증 · 췌장암 치료 후 혈당 호전 가능 — 혈당 자주 확인)',
     url: 'https://doi.org/10.1016/S2468-1253(16)30106-6' },
   { id: 'dominguez2025pei', kind: 'guideline', year: 2025, access: 'pmc', fulltext: 'PMC11866322',
-    citation: 'Dominguez-Muñoz JE, et al. European guidelines for the diagnosis and treatment of pancreatic exocrine insufficiency: UEG, EPC, EDS, ESPEN, ESPGHAN, ESDO, and ESPCG evidence-based recommendations. United European Gastroenterol J. 2025;13(1):125-172. (전문판 · St 3.5 효소는 식사·간식과 함께 — 교차 시험 지방 소화 정상화 식전 50 %·식후 54 %·식사 중 63 % · St 3.7 반응 부족 시 복약 확인→증량/PPI→다른 질환 배제 · 적절한 효소면 대개 지방 제한 불필요, 소량 다회는 근거 부족 · St 6.1.1 췌장암의 약 70 % 에서 PEI · 지용성 비타민 결핍·추적 항목·PERT 가 비타민 D 흡수 개선 · 금주·금연 생활 관리 · St 10.9 PEI 와 3c형 당뇨는 같은 췌장 손상에서)',
+    citation: 'Dominguez-Muñoz JE, et al. European guidelines for the diagnosis and treatment of pancreatic exocrine insufficiency: UEG, EPC, EDS, ESPEN, ESPGHAN, ESDO, and ESPCG evidence-based recommendations. United European Gastroenterol J. 2025;13(1):125-172. (전문판 · St 3.5 효소는 식사·간식과 함께 — 교차 시험 지방 소화 정상화 식전 50 %·식후 54 %·식사 중 63 % · St 3.7 반응 부족 시 복약 확인→증량/PPI→다른 질환 배제 · 적절한 효소면 대개 지방 제한 불필요, 소량 다회는 근거 부족 · St 6.1.1 췌장암의 약 70 % 에서 PEI · 지용성 비타민 결핍·추적 항목·PERT 가 비타민 D 흡수 개선 · 금주·금연 생활 관리 · St 10.9 PEI 와 3c형 당뇨는 같은 췌장 손상에서 · 해설 8.1 체계적 고찰에서 췌십이지장절제 뒤 PEI 92 % · 진술 2.2.2 PEI 가능성이 높으면(해설: 췌십이지장절제 뒤 90 % 넘음) 기능 검사 없이 증상·영양 상태로 PERT 시작 가능 · 진술 8.5 수술 뒤 PEI 치료는 일반 원칙과 같음 · 진술 11.10 만성 간·담도 질환에서 PEI 의 강한 근거 없음 · 해설 3.7 PERT 반응 부족 시 담즙산 흡수장애 등 다른 질환 배제)',
     url: 'https://doi.org/10.1002/ueg2.12674' },
   { id: 'xue2026reflux', kind: 'meta', year: 2026, access: 'pmc', fulltext: 'PMC13326162',
     citation: 'Xue Z, et al. A systematic review and meta-analysis of the prevalence of reflux symptoms after esophagectomy: patient-reported outcomes and management. BMC Geriatr. 2026;26(1). (28편·5,276명 · 역류 증상 38 %(95 % CI 29~47 %) · 역류성 식도염 33 % · 수년 지속 가능 · 생활 상담을 기록한 연구 2편뿐)',
@@ -698,6 +698,18 @@ export const REFERENCES: Reference[] = [
       'Gustafsson UO, et al. Guidelines for Perioperative Care in Elective Colorectal Surgery: ERAS Society Recommendations 2018. World J Surg. 2019;43(3):659-695. ' +
       '— "대부분의 환자는 수술 당일부터 음식과 경구영양보충을 시작해야 한다"(강한 권고)',
     url: 'https://doi.org/10.1007/s00268-018-4844-y' },
+  /*
+   * 갑상선암(2026-12-04 추가). ATA 2015 는 PMC 전문, Ju 2016 은 PMC 전문을 PubMed 전문 조회로 대조했다.
+   * ATA 지침은 저요오드식의 기간·강도만 말하고 음식 목록을 주지 않는다 — 한국 식탁의 급원은 Ju 2016 에서 온다.
+   */
+  { id: 'ata2015-dtc', kind: 'guideline', year: 2016, access: 'pmc', fulltext: 'PMC4739132',
+    verified: 'B41 권고 57: 방사성요오드 잔여 갑상선 제거·치료 전 약 1~2주 저요오드식 고려(약한 권고, 근거 수준 낮음) · 가장 많이 연구된 저요오드식은 하루 요오드 50 µg 이하 1~2주 · 최적 강도·기간은 모름 · 46명 무작위 시험: 2주와 3주 차이 없어 2주 넘게 늘릴 이유가 적음 · 요오드 없는 소금까지 제한하면 저나트륨혈증과 연관될 수 있어 피할 것 · 조영제·아미오다론 등 고용량 요오드 노출 확인 · 권고 39: 수술 동의 때 부갑상선기능저하 설명 · B8 예방적 림프절 절제가 일시적 저칼슘혈증을 늘릴 수 있음 · 저요오드식은 방사성요오드 치료 앞의 기간으로만 서술(2026-12-04 원문 대조)',
+    citation: 'Haugen BR, et al. 2015 American Thyroid Association Management Guidelines for Adult Patients with Thyroid Nodules and Differentiated Thyroid Cancer. Thyroid. 2016;26(1):1-133. (권고 57: 방사성요오드 치료 전 약 1~2주 저요오드식 고려 — 약한 권고, 근거 수준 낮음 · 요오드 없는 소금까지 제한하면 저나트륨혈증)',
+    url: 'https://doi.org/10.1089/thy.2015.0020' },
+  { id: 'ju2016-lid', kind: 'cohort', year: 2016, access: 'pmc', fulltext: 'PMC4819127',
+    verified: '서울대병원 분화갑상선암 92명(남 19·여 73) 전향 · 방사성요오드 전 2주 저요오드식, 목표 하루 100 µg 미만(대한갑상선학회) — 미국갑상선학회는 50 µg 미만 1~2주 · 하루 요오드 중앙값 평소 290 µg → 저요오드식 63.2 µg · 79.3 % 가 100 µg 미만 · 평소 식사 급원: 해조류 > 짠 채소 절임 > 생선 > 우유 · 한국인 성인 요오드의 65.6 % 해조류, 18.0 % 짠 채소 절임, 4.8 % 생선(Han 등 인용) · 소금·간장·된장·고추장 기여는 하루 2.4 µg · 멸치·다시마 육수를 피하는 것이 양념보다 효과 큼 · 정제염 사용 허용 · 열량 1,771 → 1,325 kcal(446 kcal 감소), 나트륨 등 대부분 영양소 감소, 2주 뒤 BMI 감소 · 저요오드식을 저염식으로 오해 · 저나트륨혈증 사례 보고 인용(2026-12-04 PubMed 전문 대조)',
+    citation: 'Ju DL, et al. Dietary evaluation of a low-iodine diet in Korean thyroid cancer patients preparing for radioactive iodine therapy in an iodine-rich region. Nutr Res Pract. 2016;10(2):167-174. (92명 · 하루 요오드 290 → 63.2 µg · 한국인 요오드의 65.6 % 해조류·18.0 % 짠 채소 절임·4.8 % 생선 · 양념 기여 2.4 µg · 열량 1,771 → 1,325 kcal)',
+    url: 'https://doi.org/10.4162/nrp.2016.10.2.167' },
   { id: 'ueg-pei2025', kind: 'guideline', year: 2025, verified: '같은 지침의 전문판은 Dominguez-Muñoz 2025 UEG J (PMC11866322, new_refs dominguez2025pei) — 이 요약판으로는 해설 수치를 대조할 수 없다', access: 'open',
     citation: 'Vujasinovic M, et al. Recommendations from the European guidelines for the diagnosis and therapy of pancreatic exocrine insufficiency. Pancreatology. 2025;25(3):293-300.',
     url: 'https://doi.org/10.1016/j.pan.2025.02.015' },

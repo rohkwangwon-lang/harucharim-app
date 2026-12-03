@@ -7,6 +7,7 @@ import { AccountCard } from './components/AccountCard'
 import { OPEN_SOURCES_EVENT, AllSourcesButton } from './components/Sources'
 import { useAppState } from './lib/store'
 import { CANCER_BY_ID } from './data/cancers'
+import { cancerDisplayName } from './data/cancerCatalog'
 import type { MealSlot } from './data/types'
 import { NewPassword } from './components/NewPassword'
 import { Onboarding } from './components/Onboarding'
@@ -314,7 +315,7 @@ export default function App() {
             onClick={() => setTab('me')}
             className="rounded-xl bg-brand-50 px-3 py-1.5 text-right transition-colors hover:bg-brand-100"
           >
-            <span className="block text-xs font-bold text-brand-800">{profile.name}</span>
+            <span className="block text-xs font-bold text-brand-800">{cancerDisplayName(state.patient, profile.name)}</span>
             <span className="block text-[10px] text-brand-600">
               {day === today() ? '오늘' : dayLabel(day)} · {selected.length}가지
             </span>

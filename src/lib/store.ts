@@ -7,6 +7,7 @@ import { FOOD_BY_ID } from '../data/foods'
 import { observedWeightLoss } from '../engine/nutrition'
 import { defaultSlotFor } from '../engine/menu'
 import { CANCER_BY_ID } from '../data/cancers'
+import { CATALOG_BY_ID } from '../data/cancerCatalog'
 import { CONDITION_RULES } from '../data/conditionRules'
 import { normalizeMedications } from '../data/interactions'
 import { BODY_LIMITS } from './bodyInput'
@@ -175,6 +176,8 @@ export function restorePatient(raw: unknown): PatientContext {
     lowIntakeSince: typeof p.lowIntakeSince === 'string' && realDay(p.lowIntakeSince) ? p.lowIntakeSince : undefined,
     /* 알레르기 — 표시대상 목록에 있는 이름만 남긴다 */
     allergies: asList(p.allergies).filter((x): x is string => typeof x === 'string' && (ALLERGENS as readonly string[]).includes(x)),
+    /* 목록에서 고르신 암 이름 — 목록에 있고 지금 묶음과 맞을 때만 남긴다 */
+    cancerDetail: typeof p.cancerDetail === 'string' && CATALOG_BY_ID[p.cancerDetail]?.profile === cancer ? p.cancerDetail : undefined,
     subtypes: asList(p.subtypes).filter((t): t is NonNullable<PatientContext['subtypes']>[number] => typeof t === 'string' && validSubs.has(t)),
     history: asList(p.history).filter((x): x is NonNullable<PatientContext['history']>[number] => typeof x === 'string'),
     cuisines: (() => {

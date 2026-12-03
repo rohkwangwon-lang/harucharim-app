@@ -83,13 +83,24 @@ function usable(what: string, s: ReturnType<typeof restoreState>) {
   /* 글자 크기 — 저장은 되는데 읽지 않아, 다시 열 때마다 원래 크기로 돌아갔었다 */
   no(s.textSize !== 'xlarge', `글자 크기가 돌아오지 않음 — 저장 'xlarge', 돌려준 값 '${String(s.textSize)}'`)
 }
+/* 그 밖의 암에서 고른 이름(신장암 등)은 묶음과 맞으면 그대로 돌아와야 한다 — 빠지면 화면이 '그 밖의 암' 으로만 보인다 */
+{
+  const g = good() as any
+  g.patient.cancer = 'other'; g.patient.cancerDetail = 'kidney'
+  const s = restoreState(g, TODAY as never)
+  no(s.patient.cancer !== 'other' || s.patient.cancerDetail !== 'kidney' || !s.patient.onboarded, '그 밖의 암에서 고른 세부 암(신장암)이 돌아오지 않음')
+  const g2 = good() as any
+  g2.patient.cancer = 'headneck'; g2.patient.cancerDetail = 'tongue'
+  const s2 = restoreState(g2, TODAY as never)
+  no(s2.patient.cancerDetail !== 'tongue', '두경부암 묶음의 세부 암(설암)이 돌아오지 않음')
+}
 
 /* ── 2. 망가진 자료 — 던지지 않고, 쓸 수 있는 꼴로, 성한 것은 살린다 ───── */
 type Fix = (s: any) => void
 const BROKEN: [string, Fix, ((s: ReturnType<typeof restoreState>) => string | null)?][] = [
   ['없어진 약 id', (s) => { s.patient.medications = ['herceptin', 'cisplatin'] }, (r) => r.patient.medications.join() === 'cisplatin' && r.patient.onboarded ? null : '성한 약(cisplatin)만 남고 설정은 그대로여야 한다'],
   ['없어진 증상', (s) => { s.patient.conditions = ['빈혈', '당뇨'] }, (r) => r.patient.conditions.join() === '당뇨' && r.patient.onboarded ? null : '성한 증상(당뇨)만 남아야 한다'],
-  ['없어진 암종', (s) => { s.patient.cancer = 'thyroid' }, (r) => r.patient.onboarded === false ? null : '암종이 없어졌으면 다시 여쭤야 한다 — 조용히 다른 암으로 바꾸면 안 된다'],
+  ['없어진 암종', (s) => { s.patient.cancer = 'kidney' }, (r) => r.patient.onboarded === false ? null : '암종이 없어졌으면 다시 여쭤야 한다 — 조용히 다른 암으로 바꾸면 안 된다'],
   ['예전 치료 시기 값', (s) => { s.patient.phase = 'survivor' }, (r) => r.patient.onboarded === false ? null : '모르는 시기면 다시 여쭤야 한다'],
   ['키가 0', (s) => { s.patient.heightCm = 0 }, (r) => r.patient.onboarded === false ? null : '키가 0 이면 다시 여쭤야 한다 — BMI 가 무한대가 된다'],
   ['체중 칸이 없음', (s) => { delete s.patient.weightKg }, (r) => r.patient.onboarded === false ? null : '체중이 없으면 다시 여쭤야 한다'],
@@ -97,6 +108,8 @@ const BROKEN: [string, Fix, ((s: ReturnType<typeof restoreState>) => string | nu
   ['성별이 다른 글자', (s) => { s.patient.sex = '여' }, (r) => r.patient.onboarded === false ? null : '성별을 모르면 다시 여쭤야 한다'],
   ['증상이 목록이 아님', (s) => { s.patient.conditions = '설사' }],
   ['약이 null', (s) => { s.patient.medications = null }],
+  ['암종과 맞지 않는 세부 암', (s) => { s.patient.cancerDetail = 'kidney' }, (r) => r.patient.cancerDetail === undefined && r.patient.onboarded ? null : '묶음과 맞지 않는 세부 암만 덜고 설정은 그대로여야 한다'],
+  ['없는 세부 암', (s) => { s.patient.cancerDetail = '없는암' }, (r) => r.patient.cancerDetail === undefined && r.patient.onboarded ? null : '목록에 없는 세부 암은 덜어야 한다'],
   ['없어진 세부 유형', (s) => { s.patient.subtypes = ['없는유형'] }, (r) => r.patient.subtypes?.length === 0 ? null : '없는 세부 유형이 남음'],
   ['환자 칸이 없음', (s) => { delete s.patient }, (r) => r.patient.onboarded === false ? null : '환자 설정이 없으면 처음부터 여쭤야 한다'],
   ['체중이 목록 모양', (s) => { s.weights = [{ date: D1, kg: 61.5 }, { date: D2, kg: 62.4 }] }, (r) => r.weights[D1 as never] === 61.5 && r.weights[D2 as never] === 62.4 ? null : '목록 모양 체중을 날짜별 표로 살려야 한다'],

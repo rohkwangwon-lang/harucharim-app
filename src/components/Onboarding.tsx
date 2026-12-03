@@ -11,11 +11,12 @@ import {
 import { isNative, pageUrl } from '../lib/native'
 import { today } from '../lib/day'
 import { confirmAdult, isAdultConfirmed } from '../lib/ageGate'
-import type { CancerId, Cuisine, PatientCondition, PatientContext, Phase, TreatmentHistory } from '../data/types'
+import type { Cuisine, PatientCondition, PatientContext, Phase, TreatmentHistory } from '../data/types'
 import { SUBTYPE_OPTIONS } from '../data/types'
 import { Credentials, NumberField } from './ui'
 import { BODY_LIMITS } from '../lib/bodyInput'
-import { CANCERS, CANCER_BY_ID } from '../data/cancers'
+import { CANCER_BY_ID } from '../data/cancers'
+import { CancerPicker } from './CancerPicker'
 import { nutritionRisk, personalTarget } from '../engine/nutrition'
 
 /**
@@ -297,21 +298,7 @@ export function Onboarding({
             title="어떤 암으로 치료받고 계신가요?"
             desc="선택하신 암종에 따라 권고 내용이 완전히 달라집니다. 같은 음식이 어떤 암에서는 권장이고 다른 암에서는 주의 대상입니다."
           >
-            <div className="grid grid-cols-2 gap-2">
-              {CANCERS.map((c) => (
-                <button
-                  key={c.id}
-                  onClick={() => onChange({ cancer: c.id as CancerId })}
-                  className={`rounded-xl border px-3 py-3 text-left text-sm font-medium transition-colors ${
-                    patient.cancer === c.id
-                      ? 'border-brand-500 bg-brand-50 text-brand-800'
-                      : 'border-stone-200 bg-white text-stone-700'
-                  }`}
-                >
-                  {c.name}
-                </button>
-              ))}
-            </div>
+            <CancerPicker patient={patient} onChange={onChange} />
 
             {/*
               * 세부 사항도 여기서 묻는다.

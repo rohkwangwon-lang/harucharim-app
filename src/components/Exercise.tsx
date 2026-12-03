@@ -18,7 +18,7 @@ export function Exercise({ patient }: { patient: PatientContext }) {
 
   /* 고르신 세부 사항에 해당하지 않는 항목은 빼고 본다 — 식이 가이드와 같은 원칙이다. */
   const mine = patient.subtypes ?? []
-  const items = plan.items.filter(
+  const items = (plan?.items ?? []).filter(
     (it) => !it.subtypes || mine.length === 0 || it.subtypes.some((t) => mine.includes(t))
   )
   const conditionNotes = patient.conditions
@@ -30,20 +30,34 @@ export function Exercise({ patient }: { patient: PatientContext }) {
 
   return (
     <div>
-      <Section title="운동이 이 암종에서 갖는 의미">
-        <div className="card p-4">
-          <p className="text-sm leading-relaxed text-stone-700">{plan.summary}</p>
-        </div>
-      </Section>
+      {/* 암종별 처방을 정리하지 않은 암종(갑상선암·혈액암·담도·담낭암·그 밖의 암)은 공통 운동만 보여 드린다 */}
+      {plan ? (
+        <>
+          <Section title="운동이 이 암종에서 갖는 의미">
+            <div className="card p-4">
+              <p className="text-sm leading-relaxed text-stone-700">{plan.summary}</p>
+            </div>
+          </Section>
 
-      <Section
-        title={`${items.length > 0 ? '이 암종에 특히 권하는 운동' : '권장 운동'}`}
-        desc="기준선은 ACSM 국제 원탁회의(2019)와 ASCO 2022 권고입니다. 여기에 암종별로 달라지는 부분을 더했습니다."
-      >
-        <div className="space-y-2">
-          {items.map((it) => <ExerciseCard key={it.name} item={it} highlight />)}
-        </div>
-      </Section>
+          <Section
+            title={`${items.length > 0 ? '이 암종에 특히 권하는 운동' : '권장 운동'}`}
+            desc="기준선은 ACSM 국제 원탁회의(2019)와 ASCO 2022 권고입니다. 여기에 암종별로 달라지는 부분을 더했습니다."
+          >
+            <div className="space-y-2">
+              {items.map((it) => <ExerciseCard key={it.name} item={it} highlight />)}
+            </div>
+          </Section>
+        </>
+      ) : (
+        <Section title="운동이 이 암에서 갖는 의미">
+          <div className="card p-4">
+            <p className="text-sm leading-relaxed text-stone-700">
+              이 암에 맞춘 운동 처방은 따로 정리하지 않았습니다. 아래의 모든 암 공통 운동이 기본이고,
+              증상과 치료 이력에 따라 덧붙는 조정을 함께 보세요.
+            </p>
+          </div>
+        </Section>
+      )}
 
       <Section
         title="모든 암종 공통"
@@ -73,16 +87,18 @@ export function Exercise({ patient }: { patient: PatientContext }) {
         </Section>
       )}
 
-      <Section title={`${plan.cautions.length}가지 주의사항`} desc="이 암종에서 특히 조심할 것들입니다.">
-        <ul className="card divide-y divide-stone-100">
-          {plan.cautions.map((c, i) => (
-            <li key={i} className="flex gap-2.5 px-3.5 py-2.5 text-sm text-stone-700">
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-warn-500" />
-              {c}
-            </li>
-          ))}
-        </ul>
-      </Section>
+      {plan && (
+        <Section title={`${plan.cautions.length}가지 주의사항`} desc="이 암종에서 특히 조심할 것들입니다.">
+          <ul className="card divide-y divide-stone-100">
+            {plan.cautions.map((c, i) => (
+              <li key={i} className="flex gap-2.5 px-3.5 py-2.5 text-sm text-stone-700">
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-warn-500" />
+                {c}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
       {/*
         * 뼈 전이는 운동 처방을 통째로 바꾸는 조건이라 따로 낸다.

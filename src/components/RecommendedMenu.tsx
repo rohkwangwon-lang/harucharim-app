@@ -9,6 +9,7 @@ import { CUISINE_CHOICES, MEAL_SLOTS } from '../data/types'
 import { buildDayMenu, fiberGoal, recentFoods, type DayMenu } from '../engine/menu'
 import { foodContribution, personalTarget, refeedingRisk, refeedingStage, renalProteinCap } from '../engine/nutrition'
 import { CANCER_BY_ID } from '../data/cancers'
+import { cancerDisplayName } from '../data/cancerCatalog'
 import { emergencySigns } from '../data/emergencySigns'
 import { MealPlan } from './MealPlan'
 import { label as dayLabel } from '../lib/day'
@@ -339,7 +340,7 @@ export function RecommendedMenu({
           <div className="min-w-0">
             <p className="text-xs font-bold uppercase tracking-wide text-brand-700">하루(24시간) 전체</p>
             <p className="mt-1 text-sm font-semibold text-stone-900">
-              {profile.name} · {menu.season}철 추천 식단
+              {cancerDisplayName(patient, profile.name)} · {menu.season}철 추천 식단
             </p>
             <p className="mt-1 text-xs leading-relaxed text-stone-600">
               {selected.length > 0 ? (
