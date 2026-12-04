@@ -9,6 +9,7 @@ import { SUPPLEMENTS } from '../../src/data/supplements'
 import { MEDICATIONS } from '../../src/data/interactions'
 import { CONDITION_RULES } from '../../src/data/conditionRules'
 import { CANCERS } from '../../src/data/cancers'
+import { CANCER_CATALOG } from '../../src/data/cancerCatalog'
 import { SUBTYPE_OPTIONS } from '../../src/data/types'
 import { DEFAULT_PATIENT } from '../../src/lib/store'
 import { NOTICES } from '../../src/data/notices'
@@ -23,6 +24,8 @@ process.stdout.write(JSON.stringify({
   medParents: MEDICATIONS.filter((m) => m.parent).map((m) => [m.id, m.parent]),
   conditions: Object.keys(CONDITION_RULES),
   cancers: CANCERS.map((c) => c.id),
+  /* '그 밖의 암' 목록 — [항목 id, 묶음 id] */
+  catalog: CANCER_CATALOG.map((e) => [e.id, e.profile]),
   subtypes: Object.fromEntries(Object.entries(SUBTYPE_OPTIONS as Record<string, { id: string }[]>).map(([k, v]) => [k, v.map((x) => x.id)])),
   defaultPatient: DEFAULT_PATIENT,
   notices: NOTICES.map((n) => n.id)

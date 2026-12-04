@@ -106,7 +106,7 @@ function edge() {
 const STALE = [
   ['없어진 약 id', (s) => { s.patient.medications = ['herceptin', pick(ids.medications)] }],
   ['없어진 증상', (s) => { s.patient.conditions = ['빈혈', pick(ids.conditions)] }],
-  ['없어진 암종', (s) => { s.patient.cancer = 'thyroid' }],
+  ['없어진 암종', (s) => { s.patient.cancer = 'kidney' }],
   ['예전 치료 시기 값(survivor)', (s) => { s.patient.phase = 'survivor' }],
   ['예전 치료 시기 값(pre_op)', (s) => { s.patient.phase = 'pre_op' }],
   ['없어진 세부 유형', (s) => { s.patient.subtypes = ['없는유형'] }],

@@ -211,8 +211,12 @@ const pick = (a) => a[Math.floor(rnd() * a.length) % a.length]
 const PHASES = ['during_rt', 'during_chemo', 'neutropenia', 'post_op', 'survivorship']
 const ALLERGENS = ['알류', '우유', '메밀', '땅콩', '대두', '밀', '고등어', '게', '새우', '돼지고기', '복숭아', '토마토', '아황산류', '호두', '닭고기', '쇠고기', '오징어', '조개류', '잣']
 const some = (a, p) => a.filter(() => rnd() < p)
+/* CANCERS=thyroid,blood,biliary,other — 이 암종만 고른다(2026-12-04 새 암종 시험). 목록에서 고른 세부 암(cancerDetail)도 섞는다 */
+const CANCER_POOL = process.env.CANCERS ? process.env.CANCERS.split(',') : null
 function startState() {
-  const cancer = pick(ids.cancers)
+  const cancer = pick(CANCER_POOL ?? ids.cancers)
+  const entries = (ids.catalog ?? []).filter(([id, prof]) => prof === cancer && id !== prof)
+  const cancerDetail = entries.length && rnd() < 0.6 ? pick(entries)[0] : undefined
   const sex = pick(['M', 'F'])
   const today = new Date()
   const key = (n) => { const d = new Date(today); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10) }
@@ -226,7 +230,7 @@ function startState() {
   const parent = new Map(ids.medParents ?? [])
   const withParents = [...new Set(meds.flatMap((m) => (parent.has(m) ? [m, parent.get(m)] : [m])))]
   return {
-    patient: { ...ids.defaultPatient, cancer, sex, phase: pick(PHASES), weightKg: pick([20, 300, 45 + Math.floor(rnd() * 50)]), heightCm: pick([100, 230, 150 + Math.floor(rnd() * 35)]), age: pick([14, 120, 30 + Math.floor(rnd() * 60)]),
+    patient: { ...ids.defaultPatient, cancer, cancerDetail, sex, phase: pick(PHASES), weightKg: pick([20, 300, 45 + Math.floor(rnd() * 50)]), heightCm: pick([100, 230, 150 + Math.floor(rnd() * 35)]), age: pick([14, 120, 30 + Math.floor(rnd() * 60)]),
       conditions: some(ids.conditions, pick([0, 0.08, 0.3])), medications: withParents, subtypes: some(ids.subtypes?.[cancer] ?? [], 0.4), allergies: some(ALLERGENS, pick([0, 0, 0.1, 0.5])),
       dialysis: pick([undefined, undefined, '혈액투석', '복막투석', '투석 전', '모름']), lowIntake: pick([undefined, '아니요', '5일 넘게', '10일 넘게', '15일 넘게']), lowIntakeSince: key(pick([0, 1, 3, 9])),
       history: some(['수술', '방사선치료', '항암화학요법', '항호르몬치료', '표적치료', '면역항암제', '조혈모세포이식'], 0.3), cuisines: rnd() < 0.5 ? ['한식'] : some(['한식', '양식', '중식', '일식', '동남아', '무관'], 0.5), weightLossPct: pick([0, 0, 5, 12]), onboarded: rnd() > 0.12 },

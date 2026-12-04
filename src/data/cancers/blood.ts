@@ -42,7 +42,12 @@ export const blood: CancerProfile = {
     {
       id: 'blood-hsct-raw',
       level: 'avoid',
-      match: { tags: ['생식동물성', '날해산물', '덜익힘', '생새싹'] },
+      /* 손으로 등록한 날것(연어회·광어회·생굴·초밥·모둠회·날달걀)은 '생식' 이름표만 있고 '생식동물성' 이 없다 —
+         간암의 날 해산물 규칙처럼 id 로 적는다(2026-12-04 무작위 시험 cancerfuzz.ts 가 찾음) */
+      match: {
+        tags: ['생식동물성', '날해산물', '덜익힘', '생새싹'],
+        foodIds: ['egg-raw-yolk', 'salmon-sashimi', 'flounder', 'oyster-raw', 'sushi-set', 'sashimi-set']
+      },
       subtypes: ['조혈모세포이식'],
       subtypesStrict: true,
       title: '이식 뒤 회복하는 동안에는 회·반숙 달걀 같은 날것·덜 익힌 음식과 생 새싹을 피하세요',

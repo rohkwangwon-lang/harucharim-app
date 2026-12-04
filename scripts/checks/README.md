@@ -26,6 +26,7 @@ node_modules/.bin/jiti scripts/checks/expiry.ts   # 기한 목록이 키·바깥
 node_modules/.bin/jiti scripts/checks/sense.ts    # 상식 — 권장의 이유가 그 음식에 맞는가, 날것·젓갈·술이 이름으로 봐도 걸리는가 (약 29만 종)
 node_modules/.bin/jiti scripts/checks/restore.ts  # 저장된 자료가 낡았거나 깨졌어도 앱이 열리는가
 node_modules/.bin/jiti scripts/checks/cancers.ts  # 산정특례 암(C00–C97·D00–D09·D32–D33·D37–D48)이 모두 고를 수 있게 있는가, 세부 사항 전용 안내(저요오드식·이식·휘플)가 고를 때만 켜지는가
+PEOPLE=2500 SEED=11 node_modules/.bin/jiti scripts/checks/cancerfuzz.ts  # 새 암종(갑상선·혈액·담도·그 밖의 암) 무작위 환자 — 엔진과 따로 적은 해조류·날것 잣대로 판정·하루·며칠치 식단을 봄(약 1분, 평소 묶음 밖)
 node_modules/.bin/jiti scripts/checks/docs.ts     # 문서(질의서·스토어 원고·발표 자료)에 적은 숫자가 앱과 같은가
 node_modules/.bin/jiti scripts/checks/sample.ts   # 가입 없이 보는 한 끼 예시 — 한 상의 꼴, 입안이 헌 날 빠지는 것, 장보기, '피하세요' 가 무엇 때문인지
 node_modules/.bin/jiti scripts/checks/variety.ts  # 같은 주재료 되풀이·반찬 없는 밥상·찌개 담은 점심·몸 상태별(입안 헐음·덤핑·설사·호중구) 어긋남
