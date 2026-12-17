@@ -206,7 +206,7 @@ def page(idx: int, st) -> str:
 def page_general() -> str:
     sym = ''.join(f'<li><h3>{t}</h3><p>{d}</p></li>' for t, d in SYMPTOMS)
     return head('하루차림 소식지 — 몸 상태에 맞춘 한 상') + f"""
-<h1>몸 상태가 바뀌면,<br><em>오늘의 상</em>도 바뀝니다</h1>
+<h1>진료실에서 물어보지 못했던<br><em>“이럴 땐 뭘 먹어야 하나요?”</em></h1>
 <p class="sub"><b>치료 중에도, 치료를 마친 뒤에도.</b> 어떤 암이든<br>오늘 불편한 증상에 맞춰 <b>밥·국·반찬 한 상</b>을 차려 드립니다.</p>
 <ul class="sym">{sym}</ul>
 <p class="also"><b>드시는 약·영양제도 함께 살핍니다.</b><br>와파린과 청국장, 약과 자몽처럼 부딪히는 음식을 알려 드립니다.</p>
