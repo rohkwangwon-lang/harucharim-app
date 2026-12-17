@@ -3,6 +3,7 @@
 
 두 가지: ① 호마다 '이번 호의 질문'이 바뀌는 쪽 11판 ② 암종과 관계없는 공통 쪽(몸 상태) 1판.
 2판(12/17 같은 날): "글자가 너무 작고 많음 — 눈에 확 들어오게" → 글은 1/3로, 글자는 본문 14pt 이상.
+3판(12/17): 대상은 치료 중 + 치료를 마친 분 모두. 제목은 선생님이 고른 '진료실에서 물어보지 못했던'.
 한 쪽에 큰 덩어리 셋만: 큰 제목 · 큰 질문과 답(또는 증상 여섯 칸) · 큰 QR.
 
  - 질문 칸 문장은 앱 문장(docs/홍보/잘못-알려진-이야기.html · src/data)을 줄인 것. 숫자를 지울 때 뜻이 바뀌지 않게 했다.
@@ -111,13 +112,13 @@ body{margin:0;background:#d6d2c6;color:var(--ink);font-family:'Noto Sans KR',sys
 .mast b{font-family:'Gowun Batang',serif;font-size:25pt;color:var(--leaf);line-height:1}
 .mast span{font-size:13pt;color:var(--soft);margin-top:1.4mm}
 
-h1{font-family:'Gowun Batang',serif;font-weight:700;font-size:33pt;line-height:1.2;color:var(--ink);margin:7mm 0 3mm;letter-spacing:-.015em}
+h1{font-family:'Gowun Batang',serif;font-weight:700;font-size:30pt;line-height:1.22;color:var(--ink);margin:6mm 0 3mm;letter-spacing:-.015em}
 h1 em{font-style:normal;color:var(--leaf)}
 .sub{margin:0;font-size:15pt;line-height:1.5;color:var(--soft)}
 .sub b{color:var(--leaf)}
 
 /* 이번 호의 질문 — 쪽의 한가운데 */
-.story{margin-top:7mm;background:var(--soywash);border-radius:4mm;padding:6mm 8mm 6.4mm}
+.story{margin-top:5.6mm;background:var(--soywash);border-radius:4mm;padding:5.4mm 8mm 5.6mm}
 .story .lab{display:inline-block;font-size:12.5pt;font-weight:700;color:#fff;background:var(--soy);border-radius:10mm;padding:.8mm 4mm;margin-bottom:3.4mm}
 .story .q{margin:0 0 4mm;font-family:'Gowun Batang',serif;font-size:22.5pt;line-height:1.35;color:var(--ink)}
 .story .a{margin:0 0 2.6mm;font-size:26pt;font-weight:900;line-height:1.3;color:var(--soy);display:flex;gap:3mm;align-items:baseline}
@@ -125,7 +126,7 @@ h1 em{font-style:normal;color:var(--leaf)}
 .story .y{margin:0;font-size:15pt;line-height:1.55;color:var(--ink)}
 
 /* 같은 음식, 다른 답 — 한 줄만 크게 */
-.same{margin-top:6mm}
+.same{margin-top:4.6mm}
 .same h2{margin:0 0 2.6mm;font-size:15pt;font-weight:700;color:var(--soft)}
 .same .row{display:grid;grid-template-columns:auto 1fr 1fr;gap:4mm;align-items:center}
 .same .food{font-family:'Gowun Batang',serif;font-weight:700;font-size:23pt;color:var(--ink);padding-right:2mm}
@@ -173,7 +174,7 @@ def chip(level: str) -> str:
 def head(title: str) -> str:
     return (f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{title}</title>{FONT}<style>{CSS}</style></head><body><main class="sheet">\n'
-            f'<header class="mast"><img src="{ICON}" alt=""><b>하루차림</b><span>암 치료 중 식사 안내 앱</span></header>\n')
+            f'<header class="mast"><img src="{ICON}" alt=""><b>하루차림</b><span>암 환자 식사·영양 안내 앱</span></header>\n')
 
 
 def foot() -> str:
@@ -192,8 +193,8 @@ def page(idx: int, st) -> str:
     short, q, a, why = st
     food, (wa, la), (wb, lb) = SAME
     return head(f'하루차림 소식지 {idx:02d} {short}') + f"""
-<h1>암 치료 중, <em>뭘 먹어야</em> 할까요?</h1>
-<p class="sub">내 암과 치료 시기, 증상에 맞춘 <b>하루 세 끼</b>를<br>이유·근거와 함께 알려 드립니다.</p>
+<h1>진료실에서 물어보지 못했던<br><em>“뭘 먹어야 하나요?”</em></h1>
+<p class="sub"><b>치료 중에도, 치료를 마친 뒤에도.</b> 내 암과 몸 상태에 맞춘<br>하루 세 끼를 이유·근거와 함께 알려 드립니다.</p>
 <section class="story"><span class="lab">이번 호의 질문</span>
 <p class="q">“{q}”</p><p class="a">{a}</p><p class="y">{why}</p></section>
 <section class="same"><h2>같은 음식도, 때에 따라 답이 다릅니다</h2>
@@ -206,7 +207,7 @@ def page_general() -> str:
     sym = ''.join(f'<li><h3>{t}</h3><p>{d}</p></li>' for t, d in SYMPTOMS)
     return head('하루차림 소식지 — 몸 상태에 맞춘 한 상') + f"""
 <h1>몸 상태가 바뀌면,<br><em>오늘의 상</em>도 바뀝니다</h1>
-<p class="sub">어떤 암이든, 오늘 불편한 증상을 고르시면<br>거기에 맞춰 <b>밥·국·반찬 한 상</b>을 차려 드립니다.</p>
+<p class="sub"><b>치료 중에도, 치료를 마친 뒤에도.</b> 어떤 암이든<br>오늘 불편한 증상에 맞춰 <b>밥·국·반찬 한 상</b>을 차려 드립니다.</p>
 <ul class="sym">{sym}</ul>
 <p class="also"><b>드시는 약·영양제도 함께 살핍니다.</b><br>와파린과 청국장, 약과 자몽처럼 부딪히는 음식을 알려 드립니다.</p>
 """ + foot()
