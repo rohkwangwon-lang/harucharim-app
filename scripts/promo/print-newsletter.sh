@@ -17,7 +17,8 @@ for h in 하루차림-소식지-*.html; do
     --print-to-pdf="$PWD/$f.pdf" "$(u $h)" 2>/dev/null
   echo "$f.pdf"
 done
-# 미리보기 그림(카카오톡으로 먼저 보내 보실 때) — 첫 호만
-f=$(ls 하루차림-소식지-*.html | head -1)
-"$CHROME" --headless=new --disable-gpu --hide-scrollbars --virtual-time-budget=8000 --window-size=794,1123 \
-  --force-device-scale-factor=2 --screenshot="$PWD/미리보기/${f%.html}.png" "$(u $f)" 2>/dev/null && echo "미리보기/${f%.html}.png"
+# 미리보기 그림(카카오톡으로 먼저 보내 보실 때) — 1호와 공통 쪽
+for f in 하루차림-소식지-01-*.html 하루차림-소식지-공통-*.html; do
+  "$CHROME" --headless=new --disable-gpu --hide-scrollbars --virtual-time-budget=8000 --window-size=794,1123 \
+    --force-device-scale-factor=2 --screenshot="$PWD/미리보기/${f%.html}.png" "$(u $f)" 2>/dev/null && echo "미리보기/${f%.html}.png"
+done
