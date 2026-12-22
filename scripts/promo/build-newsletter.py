@@ -7,7 +7,7 @@
 한 쪽에 큰 덩어리 셋만: 큰 제목 · 큰 질문과 답(또는 증상 여섯 칸) · 큰 QR.
 
  - 질문 칸 문장은 앱 문장(docs/홍보/잘못-알려진-이야기.html · src/data)을 줄인 것. 숫자를 지울 때 뜻이 바뀌지 않게 했다.
- - '같은 음식, 다른 답'(광어회)은 2026-12-17 엔진으로 다시 판정해 확인했다.
+ - '같은 음식, 다른 답'은 호마다 다른 음식 11가지. check-newsletter-foods.ts 로 엔진 판정을 다시 확인한다(12/22 22개 모두 일치).
  - 증상 여섯 칸은 src/data/conditionRules.ts 규칙 제목을 줄인 것.
 
 환자용 자료의 말 규칙(docs/홍보/게시물-문구.md 0절, build-launch.py 와 같음):
@@ -57,8 +57,23 @@ STORIES = [
      '해롭다는 근거가 있어서가 아니라, 근거가 없어서입니다.'),
 ]
 
-# 같은 음식, 다른 답 — 2026-12-17 엔진 판정(광어(회): 호중구감소증 avoid · 치료 종료 후 prefer)
-SAME = ('광어회', ('항암 중 호중구가 낮을 때', 'avoid'), ('치료를 마친 뒤', 'prefer'))
+# 같은 음식, 다른 답 — 호마다 다른 음식(12/22: 11호가 모두 광어회로 겹치던 것 고침).
+# STORIES 와 같은 차례. 판정은 scripts/promo/check-newsletter-foods.ts 가 엔진으로 다시 확인한다
+# ('그 밖의 암'·치료를 마친 뒤를 바탕으로, 특정 암에만 붙는 판정이 섞이지 않게). 음식 id 는 그 검사용.
+SAME = [
+    ('청국장', 'cheonggukjang', ('와파린을 드실 때', 'caution'), ('드시는 약이 없을 때', 'prefer')),
+    ('광어회', 'flounder', ('항암 중 호중구가 낮을 때', 'avoid'), ('치료를 마친 뒤', 'prefer')),
+    ('땅콩', 'peanut', ('삼키기 힘들 때', 'avoid'), ('입맛이 없을 때', 'prefer')),
+    ('시금치나물', 'sigeumchi-namul', ('와파린을 드실 때', 'caution'), ('입안이 헐었을 때', 'prefer')),
+    ('김', 'gim', ('갑상선암 저요오드식 기간', 'avoid'), ('저요오드식이 끝난 뒤', 'prefer')),
+    ('토마토', 'tomato', ('입안이 헐었을 때', 'avoid'), ('불편한 증상이 없을 때', 'prefer')),
+    ('데친 브로콜리', 'broccoli-steamed', ('설사할 때', 'avoid'), ('불편한 증상이 없을 때', 'prefer')),
+    ('바나나', 'banana', ('콩팥 기능이 떨어졌을 때', 'caution'), ('설사할 때', 'prefer')),
+    ('호두', 'walnut', ('입안이 헐었을 때', 'avoid'), ('입맛이 없을 때', 'prefer')),
+    ('찐 감자', 'potato-steamed', ('콩팥 기능이 떨어졌을 때', 'caution'), ('입안이 헐었을 때', 'prefer')),
+    ('초밥', 'sushi-set', ('혈액암, 조혈모세포 이식 뒤', 'avoid'), ('불편한 증상이 없을 때', 'caution')),
+]
+assert len(SAME) == len(STORIES)
 LV = {'prefer': ('✓', '권장'), 'caution': ('!', '주의'), 'avoid': ('✕', '피하세요')}
 
 # 증상 여섯 칸 — conditionRules.ts 제목을 줄인 것
@@ -99,7 +114,7 @@ FONT = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
 # 앱과 같은 쌀·잎·간장 빛깔. 흑백 복사에서도 읽히도록 판정은 글자와 기호(✓ ✕)로도 나눈다.
 CSS = """
 :root{--rice:#faf9f4;--ink:#1f1d19;--soft:#4f4b42;--line:#d8d4c6;--leaf:#2f4526;--leaf2:#5b7d42;--wash:#e9efdf;
---soy:#7e4a1f;--soywash:#f6e7d3;--paper:#fff;--ok:#2f4526;--okbg:#dfe9d0;--no:#7b3428;--nobg:#f5dcd4}
+--soy:#7e4a1f;--soywash:#f6e7d3;--paper:#fff;--ok:#2f4526;--okbg:#dfe9d0;--no:#7b3428;--nobg:#f5dcd4;--cau:#6e4a10;--caubg:#f7e6bd}
 *{box-sizing:border-box}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{margin:0;background:#d6d2c6;color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
 @page{size:A4;margin:0}
@@ -136,6 +151,7 @@ h1 em{font-style:normal;color:var(--leaf)}
 .chip i{font-style:normal;display:inline-grid;place-items:center;width:6.4mm;height:6.4mm;border-radius:50%;font-size:11pt;color:#fff}
 .prefer{background:var(--okbg);color:var(--ok)}.prefer i{background:var(--ok)}
 .avoid{background:var(--nobg);color:var(--no)}.avoid i{background:var(--no)}
+.caution{background:var(--caubg);color:var(--cau)}.caution i{background:var(--cau)}
 
 /* 받는 곳 — 큰 QR */
 .get{margin-top:auto;display:grid;grid-template-columns:40mm 1fr;gap:7mm;align-items:center;background:var(--leaf);color:#fff;border-radius:4mm;padding:5mm 7mm}
@@ -191,7 +207,7 @@ def foot() -> str:
 
 def page(idx: int, st) -> str:
     short, q, a, why = st
-    food, (wa, la), (wb, lb) = SAME
+    food, _, (wa, la), (wb, lb) = SAME[idx - 1]
     return head(f'하루차림 소식지 {idx:02d} {short}') + f"""
 <h1>진료실에서 물어보지 못했던<br><em>“뭘 먹어야 하나요?”</em></h1>
 <p class="sub"><b>치료 중에도, 치료를 마친 뒤에도.</b> 내 암과 몸 상태에 맞춘<br>하루 세 끼를 이유·근거와 함께 알려 드립니다.</p>
